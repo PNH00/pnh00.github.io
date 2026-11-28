@@ -1,21 +1,114 @@
-:root{--bg:#141a33;--card:#1e2647;--ink:#f3ecd9;--muted:#b9b3a3;--gold:#f2b84b;--line:#2f3966}
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;500;600&display=swap');
+:root{
+  --night:#0f1430; --night2:#1b2150; --card:rgba(30,38,80,.72); --line:rgba(242,184,75,.28);
+  --ink:#f6efdc; --muted:#c3bca8; --gold:#f2b84b; --gold2:#ffd27a; --red:#e2513b;
+  --r:18px;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:var(--gold)}
-.wrap{max-width:760px;margin:0 auto;padding:32px 20px 48px}
-header h1{margin:0 0 4px;font-size:28px}
-header p{margin:0;color:var(--muted)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:20px 0}
-.card h2{margin:0 0 6px;font-size:22px;color:var(--gold)}
-.card p{margin:6px 0}
-.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-.btn{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid var(--gold);text-decoration:none}
-.btn.solid{background:var(--gold);color:#1b1b1b}
-.tag{font-size:13px;color:var(--muted)}
-.lang{display:flex;gap:8px;margin:12px 0 4px}
-.lang a{padding:4px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink)}
-.lang a.on{border-color:var(--gold);color:var(--gold)}
-.policy h2{font-size:20px;margin:28px 0 6px;color:var(--gold)}
-.policy h3{font-size:17px;margin:20px 0 4px}
+html{scroll-behavior:smooth}
+body{
+  margin:0;color:var(--ink);min-height:100vh;
+  font:16px/1.65 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(255,214,140,.16), transparent 60%),
+    radial-gradient(900px 500px at 0% 20%, rgba(226,81,59,.10), transparent 60%),
+    linear-gradient(180deg,var(--night) 0%,var(--night2) 70%,#241a3a 100%);
+  background-attachment:fixed;
+}
+body::before{ /* stars */
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.7;
+  background-image:
+    radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),
+    radial-gradient(1px 1px at 120px 80px,#fff,transparent),
+    radial-gradient(1.2px 1.2px at 200px 160px,#ffe9b8,transparent),
+    radial-gradient(1px 1px at 60px 200px,#fff,transparent),
+    radial-gradient(1.4px 1.4px at 260px 40px,#fff,transparent);
+  background-size:300px 240px;
+}
+a{color:var(--gold2);text-underline-offset:3px}
+h1,h2,h3,.brand{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;line-height:1.15}
+.wrap{max-width:980px;margin:0 auto;padding:24px 20px 56px}
+.narrow{max-width:760px}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 18px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-size:22px;font-weight:800;letter-spacing:.3px}
+.brand .dot{width:12px;height:16px;border-radius:6px 6px 8px 8px;background:radial-gradient(circle at 40% 35%,#ffb39f,var(--red));box-shadow:0 0 14px 4px rgba(226,81,59,.55)}
+.nav a{color:var(--muted);text-decoration:none;margin-left:16px;font-weight:500}
+.nav a:hover{color:var(--gold2)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;margin:18px 0 8px}
+.hero h1{font-size:clamp(34px,6vw,56px);margin:0 0 8px;font-weight:800}
+.hero p.lead{font-size:18px;color:var(--muted);margin:0 0 18px}
+.hero .art{position:relative}
+.hero .art img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.45),0 0 0 1px var(--line)}
+.glow{position:absolute;inset:auto 10% -20px 10%;height:60px;filter:blur(30px);background:rgba(242,184,75,.35);z-index:-1}
+
+/* buttons */
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;border:1px solid var(--line);
+  color:var(--ink);text-decoration:none;font-weight:600;background:rgba(255,255,255,.04);transition:.2s}
+.btn:hover{border-color:var(--gold);color:var(--gold2);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1c05;border-color:transparent;box-shadow:0 6px 20px rgba(242,184,75,.35)}
+.btn.primary:hover{color:#2a1c05;filter:brightness(1.05)}
+.btn.disabled{opacity:.6;pointer-events:none}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.games{display:grid;gap:18px;margin-top:22px}
+.game{display:grid;grid-template-columns:120px 1fr;gap:20px;align-items:center}
+.game img.icon{width:120px;height:120px;object-fit:cover;border-radius:26px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.game h2{margin:0;font-size:28px}
+.pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:rgba(242,184,75,.14);color:var(--gold2);border:1px solid var(--line);margin:4px 6px 4px 0}
+.muted{color:var(--muted)}
+.section-title{font-size:26px;margin:40px 0 14px}
+
+/* features */
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.features .card h3{margin:0 0 4px;font-size:19px;color:var(--gold2)}
+.features .card p{margin:0;color:var(--muted)}
+
+/* screenshots */
+.shots{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.shots img{height:420px;border-radius:18px;scroll-snap-align:start;box-shadow:0 10px 30px rgba(0,0,0,.4);border:1px solid var(--line)}
+.shots:empty,.shots-wrap.hide{display:none}
+
+/* character */
+.meet{display:grid;grid-template-columns:200px 1fr;gap:22px;align-items:center}
+.meet img{width:200px;height:auto;border-radius:20px;background:rgba(0,0,0,.15)}
+
+/* language tabs */
+.lang{display:inline-flex;gap:6px;background:rgba(0,0,0,.2);padding:4px;border-radius:999px;border:1px solid var(--line)}
+.lang button{border:0;background:transparent;color:var(--muted);padding:6px 14px;border-radius:999px;font:600 14px "Be Vietnam Pro",sans-serif;cursor:pointer}
+.lang button.on{background:var(--gold);color:#2a1c05}
+.js [data-lang]{display:none}
+.js [data-lang].on{display:block}
+
+/* policy */
+.policy h1{font-size:clamp(28px,5vw,40px);margin:8px 0 4px}
+.policy h2{font-size:21px;margin:28px 0 6px;color:var(--gold2)}
+.policy h3{font-size:17px;margin:18px 0 4px}
 .policy ul{padding-left:20px}
-footer{margin-top:40px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
+.policy code{background:rgba(0,0,0,.25);padding:1px 6px;border-radius:6px}
+
+footer{margin-top:48px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:var(--muted)}
+
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr}
+  .hero .art{order:-1;max-width:300px;margin:0 auto}
+  .game-page .hero .art{display:none}
+  .brand{font-size:19px}
+  .lang button{padding:6px 10px}
+  .features{grid-template-columns:1fr}
+  .game{grid-template-columns:84px 1fr;gap:14px}
+  .game img.icon{width:84px;height:84px;border-radius:20px}
+  .meet{grid-template-columns:1fr;text-align:center}
+  .meet img{margin:0 auto;width:170px}
+  .shots img{height:360px}
+  .nav a{margin-left:12px}
+}
+img{max-width:100%}
+.hero img.logo{height:auto}
+.policy a{overflow-wrap:anywhere}

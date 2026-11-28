@@ -3,28 +3,90 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lantern Street</title>
+<title>Lantern Street · Phố Đèn Lồng</title>
+<meta name="description" content="Lantern Street: a calm colour-sorting puzzle. Sort the lanterns and light up the old town.">
+<link rel="icon" href="/img/favicon.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="stylesheet" href="/css/site.css">
+<script src="/js/lang.js"></script>
 </head>
-<body>
+<body class="game-page">
 <div class="wrap">
-  <header>
-    <p><a href="/">← All games</a></p>
-    <h1>Lantern Street</h1>
-    <p>Phố Đèn Lồng</p>
-  </header>
+  <div class="top">
+    <a class="brand" href="/"><span class="dot"></span>PH Game Dev</a>
+    <div class="lang"><button data-set="en">English</button><button data-set="vi">Tiếng Việt</button></div>
+  </div>
 
-  <section class="card">
-    <p>Tap a pole to lift its last lantern, hang it on a pole with the same colour, and fill each pole with one colour to light it up. 240 relaxing levels across the old town, the night market, the riverside and more.</p>
-    <p>Chạm vào sào để nhấc đèn cuối cùng, treo lên sào cùng màu, và treo đủ một màu để thắp sáng cả sào. 240 màn chơi nhẹ nhàng qua phố cổ, chợ đêm, bến sông và nhiều nơi khác.</p>
-    <div class="links">
-      <a class="btn" href="/lantern-street/privacy/">Privacy policy / Chính sách quyền riêng tư</a>
+  <section class="hero">
+    <div>
+      <img src="/lantern-street/img/logo.webp" class="logo" alt="Lantern Street" width="900" height="482" style="height:auto;width:100%;max-width:460px;display:block;margin:0 0 10px">
+      <div data-lang="en">
+        <p class="lead">Sort the lanterns, light up the old town. A calm colour-sorting puzzle with 240 relaxing levels.</p>
+      </div>
+      <div data-lang="vi">
+        <p class="lead">Sắp đèn đúng màu, thắp sáng phố cổ. Trò chơi xếp màu nhẹ nhàng với 240 màn thư giãn.</p>
+      </div>
+      <div class="btns">
+        <span class="btn primary disabled" data-lang="en">Google Play · coming soon</span>
+        <span class="btn primary disabled" data-lang="vi">Google Play · sắp ra mắt</span>
+        <a class="btn" href="/lantern-street-test/"><span data-lang="en">Play the test build 🔒</span><span data-lang="vi">Chơi bản test 🔒</span></a>
+      </div>
     </div>
+    <div class="art"><img src="/lantern-street/img/hero.webp" alt="" width="1024" height="1024"><div class="glow"></div></div>
   </section>
 
+  <h2 class="section-title"><span data-lang="en">How to play</span><span data-lang="vi">Cách chơi</span></h2>
+  <div class="features">
+    <div class="card">
+      <h3><span data-lang="en">1 · Lift</span><span data-lang="vi">1 · Nhấc</span></h3>
+      <p data-lang="en">Tap a pole to lift its last lantern, the one at the right end.</p>
+      <p data-lang="vi">Chạm vào sào để nhấc đèn cuối cùng, chiếc ở đầu bên phải.</p>
+    </div>
+    <div class="card">
+      <h3><span data-lang="en">2 · Hang</span><span data-lang="vi">2 · Treo</span></h3>
+      <p data-lang="en">Hang it on an empty pole, or on one whose last lantern is the same colour.</p>
+      <p data-lang="vi">Treo lên sào trống, hoặc sào có đèn cuối cùng cùng màu.</p>
+    </div>
+    <div class="card">
+      <h3><span data-lang="en">3 · Light up</span><span data-lang="vi">3 · Thắp sáng</span></h3>
+      <p data-lang="en">Four of one colour lights the pole. Light every pole to finish the street.</p>
+      <p data-lang="vi">Đủ 4 đèn cùng màu thì sào sáng lên. Thắp sáng mọi sào để qua màn.</p>
+    </div>
+  </div>
+
+  <div class="shots-wrap" id="shotsWrap">
+    <h2 class="section-title"><span data-lang="en">Screenshots</span><span data-lang="vi">Hình ảnh</span></h2>
+    <div class="shots" id="shots"></div>
+  </div>
+
+  <h2 class="section-title"><span data-lang="en">Meet Đóm</span><span data-lang="vi">Làm quen với Đóm</span></h2>
+  <div class="card meet">
+    <img src="/lantern-street/img/dom.webp" alt="Đóm holding a red lantern" width="420" height="517">
+    <div>
+      <p data-lang="en">Đóm is a little boy with a red lantern who keeps you company along the way. Walk with him from the old town through the night market, the riverside, the wooden bridge, the tiled rooftops and on to the full-moon night, while rain, wind and ropes add gentle new twists.</p>
+      <p data-lang="vi">Đóm là cậu bé cầm chiếc đèn lồng đỏ, đồng hành cùng bạn suốt chặng đường. Cùng Đóm đi từ phố cổ qua chợ đêm, bến sông, cầu gỗ, mái ngói rồi tới đêm rằm, với mưa, gió và dây buộc làm câu đố thêm thú vị.</p>
+      <div><span class="pill">240 levels</span><span class="pill">8 areas</span><span class="pill">Offline</span><span class="pill">English · Tiếng Việt</span></div>
+    </div>
+  </div>
+
   <footer>
-    Contact: <a href="mailto:phgamedev218@gmail.com">phgamedev218@gmail.com</a>
+    <span><a href="/lantern-street/privacy/"><span data-lang="en">Privacy policy</span><span data-lang="vi">Chính sách quyền riêng tư</span></a></span>
+    <span><a href="mailto:phgamedev218@gmail.com">phgamedev218@gmail.com</a></span>
   </footer>
 </div>
+<script>
+// Screenshots: shows lantern-street/img/shots/01.webp … 08.webp if present; hides the section if none load.
+(function(){
+  var box=document.getElementById('shots'), wrap=document.getElementById('shotsWrap'), loaded=0, pending=8;
+  wrap.classList.add('hide');
+  for(var i=1;i<=8;i++){
+    var img=new Image(); img.loading='lazy'; img.alt='Screenshot '+i;
+    img.onload=function(){ loaded++; wrap.classList.remove('hide'); };
+    img.onerror=function(){ this.remove(); };
+    img.src='/lantern-street/img/shots/'+('0'+i).slice(-2)+'.webp';
+    box.appendChild(img);
+  }
+})();
+</script>
 </body>
 </html>
