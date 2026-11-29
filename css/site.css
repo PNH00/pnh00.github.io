@@ -112,3 +112,13 @@ footer a{color:var(--muted)}
 img{max-width:100%}
 .hero img.logo{height:auto}
 .policy a{overflow-wrap:anywhere}
+/* coming-soon card with ink banner */
+.game.soon{display:block;padding:0;overflow:hidden}
+.game.soon .banner{position:relative;aspect-ratio:12/5;background:#efe7d6 center/cover no-repeat}
+.game.soon .banner .ttl{position:absolute;left:22px;bottom:16px;color:#1d1b19}
+.game.soon .banner .ttl h2{color:#1d1b19;font-size:clamp(30px,5vw,44px);margin:0}
+.game.soon .banner .ttl span{font-weight:600;color:#4a4540}
+.game.soon .seal{position:absolute;right:18px;top:16px;background:#b8352b;color:#fff3e6;font:800 14px/1.1 "Be Vietnam Pro",sans-serif;padding:8px 10px;border-radius:6px;text-align:center;letter-spacing:.5px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.game.soon .body{padding:18px 22px 22px}
+.game.soon .banner::after{content:"";position:absolute;inset:auto 0 0 0;height:60%;background:linear-gradient(0deg,rgba(239,231,214,.92),rgba(239,231,214,0))}
+.game.soon .banner .ttl{z-index:1}
