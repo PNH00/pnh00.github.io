@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;500;600&display=swap');
 :root{
-  --night:#0f1430; --night2:#1b2150; --card:rgba(30,38,80,.72); --line:rgba(242,184,75,.28);
-  --ink:#f6efdc; --muted:#c3bca8; --gold:#f2b84b; --gold2:#ffd27a; --red:#e2513b;
+  --night:#141318; --night2:#1c1a20; --card:rgba(38,35,40,.78); --line:rgba(232,196,128,.22);
+  --ink:#f3ecdf; --muted:#bdb4a6; --gold:#e9b45a; --gold2:#f4cf86; --red:#c0392b;
   --r:18px;
 }
 *{box-sizing:border-box}
@@ -10,13 +10,28 @@ body{
   margin:0;color:var(--ink);min-height:100vh;
   font:16px/1.65 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   background:
+    radial-gradient(900px 520px at 85% -10%, rgba(233,180,90,.13), transparent 60%),
+    radial-gradient(800px 480px at -5% 30%, rgba(192,57,43,.10), transparent 60%),
+    linear-gradient(180deg,var(--night) 0%,var(--night2) 100%);
+  background-attachment:fixed;
+}
+body::before{ /* faint paper grain */
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.35;
+  background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:4px 4px;
+}
+/* Lantern Street page keeps its moonlit night theme */
+body.game-page{
+  --night:#0f1430; --night2:#1b2150; --card:rgba(30,38,80,.72); --line:rgba(242,184,75,.28);
+  --gold:#f2b84b; --gold2:#ffd27a; --red:#e2513b;
+  background:
     radial-gradient(1200px 600px at 80% -10%, rgba(255,214,140,.16), transparent 60%),
     radial-gradient(900px 500px at 0% 20%, rgba(226,81,59,.10), transparent 60%),
     linear-gradient(180deg,var(--night) 0%,var(--night2) 70%,#241a3a 100%);
   background-attachment:fixed;
 }
-body::before{ /* stars */
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.7;
+body.game-page::before{
+  opacity:.7;
   background-image:
     radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),
     radial-gradient(1px 1px at 120px 80px,#fff,transparent),
@@ -122,3 +137,34 @@ img{max-width:100%}
 .game.soon .body{padding:18px 22px 22px}
 .game.soon .banner::after{content:"";position:absolute;inset:auto 0 0 0;height:60%;background:linear-gradient(0deg,rgba(239,231,214,.92),rgba(239,231,214,0))}
 .game.soon .banner .ttl{z-index:1}
+
+/* ---------- studio hub ---------- */
+.hub .brand .dot{border-radius:3px;width:14px;height:14px;background:var(--red);box-shadow:none;transform:rotate(45deg)}
+.hub-hero{text-align:center;margin:26px 0 8px}
+.hub-hero h1{font-size:clamp(32px,5.5vw,50px);margin:0 0 10px;font-weight:800}
+.hub-hero p{color:var(--muted);font-size:18px;max-width:620px;margin:0 auto}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:34px}
+.gcard{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;transition:.25s}
+.gcard:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.gcard .pic{position:relative;aspect-ratio:16/10;background:#222 center/cover no-repeat}
+.gcard .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.gcard .pic .tag{position:absolute;left:14px;top:14px;font:700 12px/1 "Be Vietnam Pro",sans-serif;letter-spacing:.6px;text-transform:uppercase;padding:7px 10px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;backdrop-filter:blur(4px)}
+.gcard.ls .pic .tag{background:rgba(242,184,75,.92);color:#2a1c05}
+.gcard.bk .pic .tag{background:#b8352b;color:#fff3e6}
+.gcard .body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:8px;flex:1}
+.gcard h2{margin:0;font-size:28px}
+.gcard h2 small{font:600 15px "Be Vietnam Pro",sans-serif;color:var(--muted);margin-left:8px}
+.gcard p{margin:0;color:var(--muted)}
+.gcard .btns{margin-top:auto;padding-top:8px}
+.gcard.ls{--accent:#f2b84b}
+.gcard.bk{--accent:#d9534a}
+.gcard{border-top:3px solid var(--accent)}
+.gcard.bk .pic{background-color:#efe7d6}
+.note{margin:38px auto 0;max-width:720px;text-align:center;color:var(--muted);font-size:15px}
+.note a{color:var(--gold2)}
+@media (max-width:760px){ .duo{grid-template-columns:1fr} .hub-hero p{font-size:16px} }
+html{background:#141318}
+.gcard .pic{display:block;overflow:hidden}
+.gcard .pic img{position:absolute;inset:0}
+.js span[data-lang].on{display:inline}
+.vi-title{font-size:clamp(44px,8vw,72px);margin:0 0 12px;color:var(--gold2);text-shadow:0 0 24px rgba(255,200,110,.45),0 3px 0 #7a3b14}

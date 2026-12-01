@@ -3,62 +3,60 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PH Game Dev – Calm little games</title>
-<meta name="description" content="Small mobile games by PH Game Dev: Lantern Street, and Bút Kiếm (coming soon).">
+<title>PH Game Dev – Lantern Street &amp; Brushblade</title>
+<meta name="description" content="Small mobile games by PH Game Dev: Lantern Street, a calm lantern-sorting puzzle, and Brushblade, an ink-painted wuxia action game (coming soon).">
 <link rel="icon" href="/img/favicon.png">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="stylesheet" href="/css/site.css">
+<script src="/js/lang.js"></script>
 </head>
-<body>
+<body class="hub">
 <div class="wrap">
   <div class="top">
     <a class="brand" href="/"><span class="dot"></span>PH Game Dev</a>
-    <nav class="nav"><a href="#games">Games</a><a href="#contact">Contact</a></nav>
+    <div class="lang"><button data-set="en">English</button><button data-set="vi">Tiếng Việt</button></div>
   </div>
 
-  <section class="hero">
-    <div>
-      <h1>Calm little games for quiet evenings.</h1>
-      <p class="lead">An independent studio making small mobile games: cosy puzzles you can pick up for five minutes, and an ink-painted wuxia adventure on the way.</p>
-      <div class="btns">
-        <a class="btn primary" href="/lantern-street/">Meet Lantern Street</a>
-        <a class="btn" href="#games">All games</a>
-      </div>
-    </div>
-    <div class="art"><img src="/lantern-street/img/hero.webp" alt="Lanterns hanging under a full moon over old rooftops" width="1024" height="1024"><div class="glow"></div></div>
+  <section class="hub-hero">
+    <h1 data-lang="en">Small games, made with care.</h1>
+    <h1 data-lang="vi">Game nhỏ, làm bằng cả tấm lòng.</h1>
+    <p data-lang="en">An independent studio from Vietnam. A calm puzzle for quiet evenings, and an ink-painted sword adventure on the way.</p>
+    <p data-lang="vi">Một studio độc lập ở Việt Nam. Một game giải đố nhẹ nhàng cho những buổi tối yên tĩnh, và một hành trình kiếm hiệp vẽ bằng mực tàu sắp ra mắt.</p>
   </section>
 
-  <h2 class="section-title" id="games">Games</h2>
-  <div class="games">
-    <article class="card game">
-      <img class="icon" src="/lantern-street/img/icon.webp" alt="Lantern Street icon" width="120" height="120">
-      <div>
-        <h2>Lantern Street</h2>
-        <div><span class="pill">Puzzle</span><span class="pill">Android · coming soon</span><span class="pill">English · Tiếng Việt</span></div>
-        <p class="muted" style="margin:6px 0 12px">Sort the lanterns by colour and light up the old town, one street at a time. 240 relaxing levels.</p>
+  <div class="duo">
+    <article class="gcard ls">
+      <a class="pic" href="/lantern-street/"><img src="/lantern-street/img/hero.webp" alt="Lanterns under a full moon" width="1024" height="1024"><span class="tag" data-lang="en">Puzzle · Coming soon</span><span class="tag" data-lang="vi">Giải đố · Sắp ra mắt</span></a>
+      <div class="body">
+        <h2><span data-lang="en">Lantern Street</span><span data-lang="vi">Phố Đèn Lồng</span></h2>
+        <p data-lang="en">Sort the lanterns by colour and light up the old town, one street at a time. 240 relaxing levels.</p>
+        <p data-lang="vi">Xếp đèn lồng theo màu và thắp sáng phố cổ, từng con phố một. 240 màn chơi thư giãn.</p>
         <div class="btns">
-          <a class="btn primary" href="/lantern-street/">Details</a>
-          <a class="btn" href="/privacy/">Privacy policy</a>
+          <a class="btn primary" href="/lantern-street/"><span data-lang="en">Details</span><span data-lang="vi">Xem thêm</span></a>
+          <a class="btn" href="/lantern-street/privacy/"><span data-lang="en">Privacy</span><span data-lang="vi">Quyền riêng tư</span></a>
         </div>
       </div>
     </article>
 
-    <article class="card game soon">
-      <div class="banner" style="background-image:url('/but-kiem/img/banner.webp')">
-        <div class="seal">SẮP<br>RA MẮT</div>
-        <div class="ttl"><h2>Bút Kiếm</h2><span>Brushblade</span></div>
-      </div>
+    <article class="gcard bk">
+      <div class="pic"><img src="/but-kiem/img/banner.webp" alt="" width="1200" height="500"><span class="tag" data-lang="en">Action · In development</span><span class="tag" data-lang="vi">Hành động · Đang phát triển</span></div>
       <div class="body">
-        <div><span class="pill">Action</span><span class="pill">Wuxia · ink painting</span><span class="pill">Coming soon</span></div>
-        <p class="muted" style="margin:8px 0 0">A wuxia action game painted in ink. Every parry is a brush stroke. In development, more to come.</p>
-        <p class="muted" style="margin:4px 0 0" lang="vi">Game hành động kiếm hiệp phong cách tranh thủy mặc. Mỗi nhát đỡ là một nét mực. Đang phát triển.</p>
+        <h2><span data-lang="en">Brushblade</span><span data-lang="vi">Bút Kiếm</span></h2>
+        <p data-lang="en">A wuxia action game painted in ink. Every parry is a brush stroke. More to come soon.</p>
+        <p data-lang="vi">Game hành động kiếm hiệp phong cách tranh thủy mặc. Mỗi nhát đỡ là một nét mực. Sắp ra mắt.</p>
+        <div class="btns">
+          <a class="btn" href="/but-kiem/privacy/"><span data-lang="en">Privacy</span><span data-lang="vi">Quyền riêng tư</span></a>
+        </div>
       </div>
     </article>
   </div>
 
+  <p class="note" data-lang="en">Both games share one <a href="/privacy/">privacy policy</a>: no accounts, progress stays on your device, ads by Google AdMob.</p>
+  <p class="note" data-lang="vi">Cả hai game dùng chung một <a href="/privacy/">chính sách quyền riêng tư</a>: không cần tài khoản, tiến độ lưu trên máy, quảng cáo qua Google AdMob.</p>
+
   <footer id="contact">
     <span>© 2026 PH Game Dev</span>
-    <span>Contact: <a href="mailto:phgamedev218@gmail.com">phgamedev218@gmail.com</a></span>
+    <span><a href="/privacy/">Privacy policy</a> · <a href="mailto:phgamedev218@gmail.com">phgamedev218@gmail.com</a></span>
   </footer>
 </div>
 </body>
