@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://oauth2.googleapis.com https://admob.googleapis.com https://adsense.googleapis.com https://storage.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Bảng thống kê</title>
+<!--
+  Trang này là trang tĩnh, không chứa khóa, token hay số liệu nào.
+  Số liệu chỉ được tải trong trình duyệt sau khi bạn đăng nhập Google,
+  token chỉ nằm trong sessionStorage của tab và tự hết hạn sau khoảng 1 giờ.
+  OAuth Client ID không phải bí mật (Google vẫn hiện nó công khai khi đăng nhập),
+  nhưng chỉ chạy được trên origin đã khai báo trong Google Cloud.
+-->
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f6f6f4; --surface:#ffffff; --border:#e3e3df; --grid:#ececea;
+  --text:#191919; --text2:#666666; --muted:#8a8a8a;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894;
+  --good:#0a7d24; --bad:#c62828; --warnbg:#fff6e0;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --bg:#121212; --surface:#191919; --border:#2c2c2c; --grid:#262626;
+    --text:#efefef; --text2:#9c9c9c; --muted:#777;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888;
+    --good:#3fbf5a; --bad:#ef6b6b; --warnbg:#2b2414;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:5}
+h1{font-size:18px;margin:0}
+h2{font-size:15px;margin:0}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,input,button{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}
+button.primary{background:var(--s1);border-color:var(--s1);color:#fff}
+button.link{border:none;background:none;color:var(--s1);padding:0;text-decoration:underline}
+main{max-width:1180px;margin:0 auto;padding:20px;display:grid;gap:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.card-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.status{font-size:12px;color:var(--text2)}
+.status.err{color:var(--bad)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.tile{border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.tile .k{font-size:12px;color:var(--text2)}
+.tile .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+.tile .d{font-size:12px;color:var(--text2)}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:220px}
+.chart .title{font-size:12px;color:var(--text2);margin:4px 0}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.15);white-space:nowrap;display:none;z-index:3}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--grid)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--text2);font-size:12px}
+details summary{cursor:pointer;color:var(--text2);font-size:12px;margin-top:8px}
+.empty{color:var(--text2);font-size:13px;padding:8px 0}
+.note{background:var(--warnbg);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--text2);margin-top:8px}
+.settings label{display:block;margin:8px 0 4px;font-size:12px;color:var(--text2)}
+.settings input{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.hidden{display:none!important}
+main>*{min-width:0}
+.card{overflow-x:auto}
+@media (max-width:600px){main{padding:12px;gap:12px}.card{padding:12px}th,td{padding:5px 4px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Bảng thống kê game</h1>
+  <div class="controls">
+    <label for="range" class="status">Khoảng thời gian</label>
+    <select id="range">
+      <option value="7">7 ngày qua</option>
+      <option value="28" selected>28 ngày qua</option>
+      <option value="90">90 ngày qua</option>
+      <option value="month">Tháng này</option>
+      <option value="lastmonth">Tháng trước</option>
+    </select>
+    <button id="refresh">Tải lại</button>
+    <button id="openSettings">Cài đặt</button>
+  </div>
+</header>
+
+<main>
+  <section class="card settings hidden" id="settingsCard">
+    <div class="card-head"><h2>Cài đặt (lưu trong trình duyệt này, không lưu lên GitHub)</h2></div>
+    <label for="clientId">OAuth Client ID (dạng ...apps.googleusercontent.com)</label>
+    <input id="clientId" autocomplete="off" spellcheck="false">
+    <label for="bucket">Play: Cloud Storage bucket (dạng pubsite_prod_rev_..., lấy ở Play Console &gt; Download reports &gt; Copy Cloud Storage URI)</label>
+    <input id="bucket" autocomplete="off" spellcheck="false">
+    <label for="currency">Đơn vị tiền</label>
+    <select id="currency"><option>USD</option><option>VND</option></select>
+    <div class="row" style="margin-top:12px">
+      <button class="primary" id="saveSettings">Lưu</button>
+      <button id="signOutAll">Đăng xuất tất cả</button>
+    </div>
+  </section>
+
+  <section class="card" id="card-admob">
+    <div class="card-head">
+      <h2>AdMob: doanh thu quảng cáo trong app</h2>
+      <div class="row"><span class="status" data-status></span><button class="primary" data-signin>Đăng nhập Google</button></div>
+    </div>
+    <div data-body><p class="empty">Chưa đăng nhập. Số liệu chỉ hiện sau khi đăng nhập bằng tài khoản có quyền xem AdMob.</p></div>
+  </section>
+
+  <section class="card" id="card-play">
+    <div class="card-head">
+      <h2>Google Play: lượt cài đặt</h2>
+      <div class="row"><span class="status" data-status></span><button class="primary" data-signin>Đăng nhập Google</button></div>
+    </div>
+    <div data-body><p class="empty">Chưa đăng nhập. Dùng tài khoản Play Console (cần bucket báo cáo trong phần Cài đặt).</p></div>
+    <p class="note">Số liệu Play lấy từ báo cáo tháng mà Google đẩy vào Cloud Storage, thường trễ 2 đến 7 ngày so với Play Console. Ngày gần nhất có thể chưa có.</p>
+  </section>
+
+  <section class="card" id="card-adsense">
+    <div class="card-head">
+      <h2>AdSense: doanh thu quảng cáo web</h2>
+      <div class="row"><span class="status" data-status></span><button class="primary" data-signin>Đăng nhập Google</button></div>
+    </div>
+    <div data-body><p class="empty">Chưa đăng nhập. Dùng tài khoản có AdSense.</p></div>
+  </section>
+</main>
+
+<div class="tip" id="tip"></div>
+
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script>
+"use strict";
+// ===== Cấu hình mặc định (Client ID có thể điền sẵn ở đây sau khi tạo; không phải bí mật) =====
+const DEFAULT_CLIENT_ID = "";
+
+const SOURCES = {
+  admob:   { scope: "https://www.googleapis.com/auth/admob.report",        load: loadAdmob },
+  play:    { scope: "https://www.googleapis.com/auth/devstorage.read_only",  load: loadPlay },
+  adsense: { scope: "https://www.googleapis.com/auth/adsense.readonly",      load: loadAdsense },
+};
+
+const $ = (s, r=document) => r.querySelector(s);
+const cfg = {
+  get clientId(){ return localStorage.getItem("dash.clientId") || DEFAULT_CLIENT_ID; },
+  get bucket(){ return (localStorage.getItem("dash.bucket") || "").replace(/^gs:\/\//,"").replace(/\/.*$/,""); },
+  get currency(){ return localStorage.getItem("dash.currency") || "USD"; },
+};
+
+// ---------- token: chỉ trong sessionStorage, tự hết hạn ----------
+function getToken(src){
+  try{
+    const t = JSON.parse(sessionStorage.getItem("dash.tok."+src) || "null");
+    if (t && t.exp > Date.now() + 30000) return t.access_token;
+  }catch(e){}
+  return null;
+}
+function setToken(src, resp){
+  sessionStorage.setItem("dash.tok."+src, JSON.stringify({access_token: resp.access_token, exp: Date.now() + (resp.expires_in||3600)*1000}));
+}
+function clearToken(src){ sessionStorage.removeItem("dash.tok."+src); }
+
+function signIn(src){
+  if (!cfg.clientId){ openSettings(); setStatus(src, "Cần điền OAuth Client ID trong Cài đặt trước.", true); return; }
+  if (!window.google || !google.accounts || !google.accounts.oauth2){ setStatus(src, "Chưa tải xong thư viện đăng nhập Google, thử lại sau vài giây.", true); return; }
+  const client = google.accounts.oauth2.initTokenClient({
+    client_id: cfg.clientId,
+    scope: SOURCES[src].scope,
+    prompt: "select_account",
+    callback: (resp) => {
+      if (resp.error){ setStatus(src, "Đăng nhập lỗi: " + resp.error, true); return; }
+      setToken(src, resp); refresh(src);
+    },
+    error_callback: (e) => setStatus(src, "Đăng nhập bị hủy (" + (e && e.type || "lỗi") + ").", true),
+  });
+  client.requestAccessToken();
+}
+
+async function api(src, url, opts={}){
+  const tok = getToken(src);
+  if (!tok) throw new Error("NEED_LOGIN");
+  const r = await fetch(url, {...opts, headers:{...(opts.headers||{}), Authorization:"Bearer "+tok}});
+  if (r.status === 401){ clearToken(src); throw new Error("NEED_LOGIN"); }
+  if (!r.ok){
+    let msg = r.status + " " + r.statusText;
+    try{ const j = await r.json(); if (j.error && j.error.message) msg = j.error.message; }catch(e){}
+    throw new Error(msg);
+  }
+  return r;
+}
+
+// ---------- khoảng ngày ----------
+function ymd(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function getRange(){
+  const v = $("#range").value, today = new Date(); today.setHours(0,0,0,0);
+  let start, end = new Date(today);
+  if (v === "month"){ start = new Date(today.getFullYear(), today.getMonth(), 1); }
+  else if (v === "lastmonth"){ start = new Date(today.getFullYear(), today.getMonth()-1, 1); end = new Date(today.getFullYear(), today.getMonth(), 0); }
+  else { const n = +v; start = new Date(today); start.setDate(start.getDate()-(n-1)); }
+  const days = []; for (let d = new Date(start); d <= end; d.setDate(d.getDate()+1)) days.push(ymd(d));
+  return {start, end, days};
+}
+const dparts = d => ({year:d.getFullYear(), month:d.getMonth()+1, day:d.getDate()});
+
+// ---------- định dạng ----------
+function money(v, cur){
+  const c = cur || cfg.currency;
+  return new Intl.NumberFormat("vi-VN",{style:"currency",currency:c,maximumFractionDigits: c==="VND"?0:2}).format(v||0);
+}
+const num = v => new Intl.NumberFormat("vi-VN").format(Math.round(v||0));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shortDate = s => s.slice(8,10)+"/"+s.slice(5,7);
+
+function setStatus(src, msg, err){
+  const el = $("#card-"+src+" [data-status]"); el.textContent = msg || ""; el.classList.toggle("err", !!err);
+}
+function setBody(src, html){ $("#card-"+src+" [data-body]").innerHTML = html; }
+function updateButton(src){
+  const b = $("#card-"+src+" [data-signin]");
+  b.textContent = getToken(src) ? "Đổi tài khoản" : "Đăng nhập Google";
+}
+
+// ---------- vẽ ----------
+function tiles(list){
+  return '<div class="tiles">' + list.map(t =>
+    `<div class="tile"><div class="k">${esc(t.k)}</div><div class="v">${esc(t.v)}</div>${t.d?`<div class="d">${esc(t.d)}</div>`:""}</div>`
+  ).join("") + "</div>";
+}
+// Biểu đồ một chuỗi (cột hoặc đường), có tooltip khi rê chuột.
+let chartSeq = 0; const charts = {};
+function chart(title, days, values, fmt, color, kind){
+  const id = "c" + (++chartSeq);
+  charts[id] = {days, values, fmt, title};
+  const W = Math.max(340, Math.round($("#card-admob").clientWidth - (innerWidth <= 600 ? 26 : 38))), H = 220, L = 56, R = 8, T = 10, B = 26;
+  const max = Math.max(0, ...values.map(v => v||0)); const top = niceMax(max);
+  const pw = W-L-R, ph = H-T-B, n = days.length, step = pw / Math.max(n,1);
+  const y = v => T + ph - (top ? (v/top)*ph : 0);
+  let g = "";
+  for (let i=0;i<=4;i++){ const v = top*i/4, yy = y(v);
+    g += `<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--grid)" stroke-width="1"/>`+
+         `<text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--text2)">${esc(fmt(v,true))}</text>`; }
+  const every = Math.ceil(n / Math.max(3, Math.floor(pw / 70)));
+  days.forEach((d,i) => { if (i % every === 0) g += `<text x="${L+step*i+step/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--text2)">${shortDate(d)}</text>`; });
+  let marks = "";
+  if (kind === "line"){
+    const pts = values.map((v,i) => v==null ? null : [L+step*i+step/2, y(v)]);
+    let path = "", pen = false;
+    pts.forEach(p => { if (!p){ pen=false; return; } path += (pen?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1); pen = true; });
+    marks = `<path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (n <= 31) pts.forEach(p => { if (p) marks += `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${color}" stroke="var(--surface)" stroke-width="2"/>`; });
+  } else {
+    const bw = Math.max(1, Math.min(28, step - 2));
+    values.forEach((v,i) => { if (!v) return; const x = L+step*i+(step-bw)/2, yy = y(v), h = T+ph-yy, r = Math.min(4, bw/2, h);
+      marks += `<path d="M${x},${T+ph}V${yy+r}Q${x},${yy} ${x+r},${yy}H${x+bw-r}Q${x+bw},${yy} ${x+bw},${yy+r}V${T+ph}Z" fill="${color}"/>`; });
+  }
+  marks += `<line data-cross x1="0" x2="0" y1="${T}" y2="${T+ph}" stroke="var(--muted)" stroke-width="1" visibility="hidden"/>`;
+  const svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(title)}" data-chart="${id}" data-l="${L}" data-step="${step}" data-w="${W}">${g}${marks}<rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/></svg>`;
+  const rows = days.map((d,i) => `<tr><td>${d}</td><td>${values[i]==null?"chưa có":esc(fmt(values[i]))}</td></tr>`).join("");
+  return `<div class="chart"><div class="title">${esc(title)}</div>${svg}<details><summary>Xem dạng bảng</summary><table><thead><tr><th>Ngày</th><th>${esc(title)}</th></tr></thead><tbody>${rows}</tbody></table></details></div>`;
+}
+function niceMax(v){ if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1,2,2.5,5,10]) if (v <= m*p) return m*p; return 10*p; }
+
+document.addEventListener("mousemove", e => {
+  const tip = $("#tip"); const svg = e.target.closest && e.target.closest("svg[data-chart]");
+  document.querySelectorAll("line[data-cross]").forEach(l => l.setAttribute("visibility","hidden"));
+  if (!svg){ tip.style.display = "none"; return; }
+  const c = charts[svg.dataset.chart]; const box = svg.getBoundingClientRect();
+  const vx = (e.clientX - box.left) / box.width * (+svg.dataset.w); const L = +svg.dataset.l, step = +svg.dataset.step;
+  const i = Math.floor((vx - L) / step); if (i < 0 || i >= c.days.length){ tip.style.display="none"; return; }
+  const cx = L + step*i + step/2; const cross = svg.querySelector("line[data-cross]");
+  cross.setAttribute("x1",cx); cross.setAttribute("x2",cx); cross.setAttribute("visibility","visible");
+  const v = c.values[i];
+  tip.innerHTML = `<b>${c.days[i]}</b><br>${esc(c.title)}: ${v==null?"chưa có":esc(c.fmt(v))}`;
+  tip.style.display = "block";
+  const tx = Math.min(e.pageX + 12, window.scrollX + document.documentElement.clientWidth - tip.offsetWidth - 8);
+  tip.style.left = tx + "px"; tip.style.top = (e.pageY + 12) + "px";
+});
+
+function byAppTable(headers, rows){
+  if (!rows.length) return "";
+  return `<details open><summary>Theo từng app</summary><table><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${
+    rows.map(r => `<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></details>`;
+}
+
+// ---------- AdMob ----------
+async function loadAdmob(){
+  const {start, end, days} = getRange();
+  const acc = await (await api("admob", "https://admob.googleapis.com/v1/accounts")).json();
+  const account = (acc.account || [])[0];
+  if (!account) return '<p class="empty">Tài khoản Google này không có AdMob. Bấm "Đổi tài khoản".</p>';
+  const body = { reportSpec: {
+    dateRange: { startDate: dparts(start), endDate: dparts(end) },
+    dimensions: ["DATE","APP"],
+    metrics: ["ESTIMATED_EARNINGS","IMPRESSIONS","CLICKS","AD_REQUESTS","MATCHED_REQUESTS"],
+    localizationSettings: { currencyCode: cfg.currency },
+  }};
+  const res = await (await api("admob", `https://admob.googleapis.com/v1/${account.name}:networkReport:generate`, {
+    method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)})).json();
+  const daily = Object.fromEntries(days.map(d => [d, {earn:0, imp:0}]));
+  const apps = {}; let tot = {earn:0, imp:0, clk:0, req:0, mreq:0};
+  for (const item of res){
+    const r = item.row; if (!r) continue;
+    const dv = r.dimensionValues, mv = r.metricValues;
+    const ds = dv.DATE.value; const d = ds.slice(0,4)+"-"+ds.slice(4,6)+"-"+ds.slice(6,8);
+    const earn = +(mv.ESTIMATED_EARNINGS && mv.ESTIMATED_EARNINGS.microsValue || 0) / 1e6;
+    const imp = +(mv.IMPRESSIONS && mv.IMPRESSIONS.integerValue || 0);
+    const clk = +(mv.CLICKS && mv.CLICKS.integerValue || 0);
+    const req = +(mv.AD_REQUESTS && mv.AD_REQUESTS.integerValue || 0);
+    const mreq = +(mv.MATCHED_REQUESTS && mv.MATCHED_REQUESTS.integerValue || 0);
+    if (daily[d]){ daily[d].earn += earn; daily[d].imp += imp; }
+    const name = dv.APP.displayLabel || dv.APP.value;
+    const a = apps[name] || (apps[name] = {earn:0, imp:0, clk:0});
+    a.earn += earn; a.imp += imp; a.clk += clk;
+    tot.earn += earn; tot.imp += imp; tot.clk += clk; tot.req += req; tot.mreq += mreq;
+  }
+  const ecpm = tot.imp ? tot.earn / tot.imp * 1000 : 0;
+  const appRows = Object.entries(apps).sort((a,b)=>b[1].earn-a[1].earn)
+    .map(([n,a]) => [n, money(a.earn), num(a.imp), a.imp ? money(a.earn/a.imp*1000) : "–", num(a.clk)]);
+  return `<div class="status" style="margin-bottom:8px">Tài khoản ${esc(account.publisherId || account.name)}</div>` +
+    tiles([
+      {k:"Doanh thu ước tính", v: money(tot.earn)},
+      {k:"Lượt hiển thị", v: num(tot.imp)},
+      {k:"eCPM", v: money(ecpm)},
+      {k:"Lượt nhấp", v: num(tot.clk)},
+      {k:"Tỷ lệ khớp", v: tot.req ? (tot.mreq/tot.req*100).toFixed(1).replace(".",",")+"%" : "–", d: num(tot.req)+" yêu cầu"},
+    ]) +
+    chart("Doanh thu mỗi ngày", days, days.map(d=>daily[d].earn), (v,ax)=>money(v), "var(--s1)", "bar") +
+    chart("Lượt hiển thị mỗi ngày", days, days.map(d=>daily[d].imp), v=>num(v), "var(--s1)", "line") +
+    byAppTable(["App","Doanh thu","Hiển thị","eCPM","Nhấp"], appRows);
+}
+
+// ---------- AdSense ----------
+async function loadAdsense(){
+  const {start, end, days} = getRange();
+  const acc = await (await api("adsense", "https://adsense.googleapis.com/v2/accounts")).json();
+  const account = (acc.accounts || [])[0];
+  if (!account) return '<p class="empty">Tài khoản Google này không có AdSense. Bấm "Đổi tài khoản".</p>';
+  const p = new URLSearchParams({dateRange:"CUSTOM", currencyCode: cfg.currency});
+  const s = dparts(start), e = dparts(end);
+  p.set("startDate.year",s.year); p.set("startDate.month",s.month); p.set("startDate.day",s.day);
+  p.set("endDate.year",e.year); p.set("endDate.month",e.month); p.set("endDate.day",e.day);
+  p.append("dimensions","DATE");
+  for (const m of ["ESTIMATED_EARNINGS","PAGE_VIEWS","IMPRESSIONS","CLICKS"]) p.append("metrics", m);
+  const res = await (await api("adsense", `https://adsense.googleapis.com/v2/${account.name}/reports:generate?${p}`)).json();
+  const H = (res.headers||[]).map(h => h.name);
+  const ix = n => H.indexOf(n);
+  const daily = Object.fromEntries(days.map(d => [d, {earn:0, pv:0}]));
+  for (const r of (res.rows||[])){
+    const c = r.cells.map(x => x.value); const d = c[ix("DATE")];
+    if (daily[d]){ daily[d].earn = +c[ix("ESTIMATED_EARNINGS")] || 0; daily[d].pv = +c[ix("PAGE_VIEWS")] || 0; }
+  }
+  const t = res.totals ? res.totals.cells.map(x => x.value) : [];
+  const tv = n => +(t[ix(n)] || 0);
+  return `<div class="status" style="margin-bottom:8px">Tài khoản ${esc(account.displayName || account.name)}</div>` +
+    tiles([
+      {k:"Doanh thu ước tính", v: money(tv("ESTIMATED_EARNINGS"))},
+      {k:"Lượt xem trang", v: num(tv("PAGE_VIEWS"))},
+      {k:"Lượt hiển thị", v: num(tv("IMPRESSIONS"))},
+      {k:"Lượt nhấp", v: num(tv("CLICKS"))},
+    ]) +
+    chart("Doanh thu mỗi ngày", days, days.map(d=>daily[d].earn), v=>money(v), "var(--s3)", "bar") +
+    chart("Lượt xem trang mỗi ngày", days, days.map(d=>daily[d].pv), v=>num(v), "var(--s3)", "line");
+}
+
+// ---------- Google Play (báo cáo installs trong Cloud Storage) ----------
+function parseCsv(text){
+  const rows = []; let row = [], f = "", q = false;
+  for (let i=0;i<text.length;i++){
+    const ch = text[i];
+    if (q){ if (ch === '"'){ if (text[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ","){ row.push(f); f = ""; }
+    else if (ch === "\n"){ row.push(f); rows.push(row); row = []; f = ""; }
+    else if (ch !== "\r") f += ch;
+  }
+  if (f || row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+function decodeReport(buf){
+  const b = new Uint8Array(buf);
+  if (b[0] === 0xFF && b[1] === 0xFE) return new TextDecoder("utf-16le").decode(b.subarray(2));
+  if (b[0] === 0xFE && b[1] === 0xFF) return new TextDecoder("utf-16be").decode(b.subarray(2));
+  if (b.length > 1 && b[1] === 0) return new TextDecoder("utf-16le").decode(b);
+  return new TextDecoder("utf-8").decode(b).replace(/^﻿/,"");
+}
+function col(header, names){
+  const h = header.map(x => x.trim().toLowerCase());
+  for (const n of names){ const i = h.indexOf(n); if (i >= 0) return i; }
+  return -1;
+}
+async function loadPlay(){
+  const bucket = cfg.bucket;
+  if (!bucket) return '<p class="empty">Chưa có tên bucket. Mở Cài đặt và dán Cloud Storage URI (pubsite_prod_rev_...) từ Play Console.</p>';
+  const {start, end, days} = getRange();
+  const months = new Set(); for (const d of days) months.add(d.slice(0,4)+d.slice(5,7));
+  // Liệt kê file overview của các tháng trong khoảng
+  let names = [], pageToken = "";
+  do {
+    const p = new URLSearchParams({prefix:"stats/installs/installs_", fields:"items(name),nextPageToken", maxResults:"1000"});
+    if (pageToken) p.set("pageToken", pageToken);
+    const j = await (await api("play", `https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(bucket)}/o?${p}`)).json();
+    for (const it of (j.items||[])) names.push(it.name);
+    pageToken = j.nextPageToken || "";
+  } while (pageToken);
+  const files = names.filter(n => /_(\d{6})_overview\.csv$/.test(n) && months.has(n.match(/_(\d{6})_overview\.csv$/)[1]));
+  if (!files.length) return `<p class="empty">Không thấy báo cáo installs cho khoảng này trong bucket (đã thấy ${names.length} file). Báo cáo tháng mới có thể chưa được tạo.</p>`;
+
+  const daily = Object.fromEntries(days.map(d => [d, {inst:0, uninst:0, seen:false}]));
+  const apps = {};
+  for (const name of files){
+    const buf = await (await api("play", `https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(bucket)}/o/${encodeURIComponent(name)}?alt=media`)).arrayBuffer();
+    const rows = parseCsv(decodeReport(buf)).filter(r => r.length > 1);
+    const head = rows.shift();
+    const cDate = col(head, ["date"]), cPkg = col(head, ["package name","package_name"]);
+    const cInst = col(head, ["daily user installs","daily device installs"]);
+    const cUn = col(head, ["daily user uninstalls","daily device uninstalls"]);
+    const cAct = col(head, ["active device installs","installs on active devices","current device installs"]);
+    const cTot = col(head, ["total user installs"]);
+    for (const r of rows){
+      const d = (r[cDate]||"").trim(); const pkg = (r[cPkg]||"").trim();
+      const inst = +r[cInst] || 0, un = cUn >= 0 ? (+r[cUn] || 0) : 0;
+      if (daily[d]){ daily[d].inst += inst; daily[d].uninst += un; daily[d].seen = true; }
+      const a = apps[pkg] || (apps[pkg] = {inst:0, un:0, act:0, tot:0, last:""});
+      if (d >= ymd(start) && d <= ymd(end)){ a.inst += inst; a.un += un; }
+      if (d >= a.last){ a.last = d; a.act = cAct >= 0 ? (+r[cAct]||0) : 0; a.tot = cTot >= 0 ? (+r[cTot]||0) : 0; }
+    }
+  }
+  let inst = 0, un = 0, lastDay = "";
+  for (const d of days){ if (daily[d].seen){ inst += daily[d].inst; un += daily[d].uninst; lastDay = d; } }
+  const act = Object.values(apps).reduce((s,a)=>s+a.act,0);
+  const tot = Object.values(apps).reduce((s,a)=>s+a.tot,0);
+  const appRows = Object.entries(apps).sort((a,b)=>b[1].inst-a[1].inst)
+    .map(([p,a]) => [p, num(a.inst), num(a.un), num(a.act), num(a.tot)]);
+  return tiles([
+      {k:"Lượt cài mới (người dùng)", v: num(inst)},
+      {k:"Lượt gỡ", v: num(un)},
+      {k:"Thiết bị đang cài", v: num(act), d: lastDay ? "tính đến "+lastDay : ""},
+      {k:"Tổng người dùng đã cài", v: num(tot)},
+    ]) +
+    chart("Lượt cài mới mỗi ngày", days, days.map(d=>daily[d].seen ? daily[d].inst : null), v=>num(v), "var(--s2)", "bar") +
+    byAppTable(["Gói (package)","Cài mới","Gỡ","Thiết bị đang cài","Tổng đã cài"], appRows);
+}
+
+// ---------- điều phối ----------
+async function refresh(src){
+  updateButton(src);
+  if (!getToken(src)){ return; }
+  setStatus(src, "Đang tải...");
+  try{
+    const html = await SOURCES[src].load();
+    setBody(src, html); setStatus(src, "Cập nhật " + new Date().toLocaleTimeString("vi-VN"));
+  }catch(e){
+    if (e.message === "NEED_LOGIN"){ setStatus(src, "Phiên đăng nhập đã hết hạn, đăng nhập lại.", true); updateButton(src); }
+    else setStatus(src, "Lỗi: " + e.message, true);
+  }
+}
+function refreshAll(){ for (const s in SOURCES) refresh(s); }
+function openSettings(){
+  $("#settingsCard").classList.remove("hidden");
+  $("#clientId").value = cfg.clientId; $("#bucket").value = cfg.bucket; $("#currency").value = cfg.currency;
+}
+for (const s in SOURCES) $("#card-"+s+" [data-signin]").addEventListener("click", () => signIn(s));
+$("#range").addEventListener("change", refreshAll);
+$("#refresh").addEventListener("click", refreshAll);
+$("#openSettings").addEventListener("click", () => $("#settingsCard").classList.toggle("hidden") || openSettings());
+$("#saveSettings").addEventListener("click", () => {
+  localStorage.setItem("dash.clientId", $("#clientId").value.trim());
+  localStorage.setItem("dash.bucket", $("#bucket").value.trim());
+  localStorage.setItem("dash.currency", $("#currency").value);
+  $("#settingsCard").classList.add("hidden"); refreshAll();
+});
+$("#signOutAll").addEventListener("click", () => {
+  for (const s in SOURCES){
+    const t = getToken(s); if (t && window.google) google.accounts.oauth2.revoke(t, ()=>{});
+    clearToken(s); setBody(s, '<p class="empty">Đã đăng xuất.</p>'); setStatus(s, ""); updateButton(s);
+  }
+});
+if (!cfg.clientId) openSettings();
+refreshAll();
+</script>
+</body>
+</html>
