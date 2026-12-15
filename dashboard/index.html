@@ -6,151 +6,225 @@
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://oauth2.googleapis.com https://admob.googleapis.com https://adsense.googleapis.com https://storage.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#121212">
 <title>Bảng thống kê</title>
 <!--
-  Trang này là trang tĩnh, không chứa khóa, token hay số liệu nào.
-  Số liệu chỉ được tải trong trình duyệt sau khi bạn đăng nhập Google,
-  token chỉ nằm trong sessionStorage của tab và tự hết hạn sau khoảng 1 giờ.
-  OAuth Client ID không phải bí mật (Google vẫn hiện nó công khai khi đăng nhập),
-  nhưng chỉ chạy được trên origin đã khai báo trong Google Cloud.
+  Trang tĩnh, không chứa khóa, token hay số liệu nào.
+  Số liệu chỉ tải trong trình duyệt sau khi đăng nhập Google;
+  token nằm trong sessionStorage của tab và tự hết hạn sau khoảng 1 giờ.
+  OAuth Client ID không phải bí mật và chỉ dùng được trên origin đã khai báo.
 -->
 <style>
 :root{
   color-scheme: light;
-  --bg:#f6f6f4; --surface:#ffffff; --border:#e3e3df; --grid:#ececea;
-  --text:#191919; --text2:#666666; --muted:#8a8a8a;
-  --s1:#257de0; --s2:#f47230; --s3:#00b894;
-  --good:#0a7d24; --bad:#c62828; --warnbg:#fff6e0;
+  --bg:#f4f4f2; --surface:#ffffff; --surface2:#f8f8f6; --border:#e3e3df; --grid:#ececea;
+  --text:#191919; --text2:#5f5f5f; --muted:#8a8a8a;
+  --admob:#257de0; --play:#f47230; --adsense:#00a884;
+  --good:#0a7d24; --bad:#c62828; --warnbg:#fff6e0; --focus:#257de0;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);
 }
 @media (prefers-color-scheme: dark){
   :root{
     color-scheme: dark;
-    --bg:#121212; --surface:#191919; --border:#2c2c2c; --grid:#262626;
-    --text:#efefef; --text2:#9c9c9c; --muted:#777;
-    --s1:#338ced; --s2:#e76624; --s3:#00a888;
-    --good:#3fbf5a; --bad:#ef6b6b; --warnbg:#2b2414;
+    --bg:#111111; --surface:#1a1a1a; --surface2:#202020; --border:#2c2c2c; --grid:#262626;
+    --text:#efefef; --text2:#a3a3a3; --muted:#767676;
+    --admob:#338ced; --play:#e76624; --adsense:#00a888;
+    --good:#4cc764; --bad:#f07070; --warnbg:#2a2416; --focus:#338ced;
+    --shadow:none;
   }
 }
 *{box-sizing:border-box}
-body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:5}
-h1{font-size:18px;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+button,select,input{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 12px;min-height:36px}
+button{cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{border-color:var(--muted)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+button.primary{background:var(--admob);border-color:var(--admob);color:#fff;font-weight:600}
+button.ghost{background:transparent}
+button[disabled]{opacity:.6;cursor:default}
+
+/* header */
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.bar{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:17px;margin:0;letter-spacing:-.01em}
+h1 small{display:block;font-size:12px;font-weight:400;color:var(--text2)}
+.controls{display:flex;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:9px;padding:2px;background:var(--surface)}
+.seg button{border:none;background:transparent;min-height:30px;padding:4px 10px;border-radius:7px;color:var(--text2)}
+.seg button[aria-pressed="true"]{background:var(--surface2);color:var(--text);font-weight:600;box-shadow:inset 0 0 0 1px var(--border)}
+
+main{max-width:1180px;margin:0 auto;padding:20px;display:grid;gap:16px}
+main>*{min-width:0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow)}
+
+/* overview */
+.overview{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ov{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.ov .k{font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px}
+.ov .v{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin-top:2px}
+.ov .d{font-size:12px;color:var(--text2);min-height:18px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.dot.admob{background:var(--admob)} .dot.play{background:var(--play)} .dot.adsense{background:var(--adsense)}
+
+/* source card */
+.card-head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.card-head .t{display:flex;gap:10px;align-items:flex-start;min-width:0}
+.card-head .t .dot{margin-top:7px;width:10px;height:10px}
 h2{font-size:15px;margin:0}
-.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-select,input,button{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px}
-button{cursor:pointer}
-button.primary{background:var(--s1);border-color:var(--s1);color:#fff}
-button.link{border:none;background:none;color:var(--s1);padding:0;text-decoration:underline}
-main{max-width:1180px;margin:0 auto;padding:20px;display:grid;gap:20px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
-.card-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
-.status{font-size:12px;color:var(--text2)}
-.status.err{color:var(--bad)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
-.tile{border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.sub{font-size:12px;color:var(--text2);margin-top:1px;overflow-wrap:anywhere}
+.actions{display:flex;gap:8px;align-items:center;flex:none}
+.pill{font-size:12px;color:var(--text2);white-space:nowrap}
+.pill.err{color:var(--bad)}
+.pill.load::before{content:"";display:inline-block;width:10px;height:10px;border:2px solid var(--muted);border-top-color:transparent;border-radius:50%;margin-right:6px;vertical-align:-1px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.tile{background:var(--surface2);border-radius:10px;padding:10px 12px}
 .tile .k{font-size:12px;color:var(--text2)}
-.tile .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+.tile .v{font-size:20px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:1px;letter-spacing:-.01em}
 .tile .d{font-size:12px;color:var(--text2)}
-.chart{position:relative}
-.chart svg{display:block;width:100%;height:220px}
-.chart .title{font-size:12px;color:var(--text2);margin:4px 0}
-.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.15);white-space:nowrap;display:none;z-index:3}
+.delta{font-size:12px;font-variant-numeric:tabular-nums}
+.delta.up{color:var(--good)} .delta.down{color:var(--bad)} .delta.flat{color:var(--text2)}
+
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.chart{position:relative;min-width:0}
+.chart svg{display:block;width:100%;height:200px}
+.chart .title{font-size:12px;color:var(--text2);margin:0 0 4px;display:flex;justify-content:space-between;gap:8px}
+.chart .nodata{height:200px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;border:1px dashed var(--border);border-radius:10px}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap;display:none;z-index:20}
+
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--grid)}
+th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--grid)}
 th:first-child,td:first-child{text-align:left}
 th{font-weight:600;color:var(--text2);font-size:12px}
-details summary{cursor:pointer;color:var(--text2);font-size:12px;margin-top:8px}
-.empty{color:var(--text2);font-size:13px;padding:8px 0}
-.note{background:var(--warnbg);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--text2);margin-top:8px}
-.settings label{display:block;margin:8px 0 4px;font-size:12px;color:var(--text2)}
-.settings input{width:100%}
+.tablewrap{overflow-x:auto}
+details{margin-top:10px}
+details summary{cursor:pointer;color:var(--text2);font-size:12px;padding:4px 0;list-style:none}
+details summary::before{content:"▸ ";} details[open] summary::before{content:"▾ ";}
+details summary::-webkit-details-marker{display:none}
+.empty{color:var(--text2);font-size:13px;margin:4px 0}
+.note{background:var(--warnbg);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--text2);margin:12px 0 0}
+
+.settings label{display:block;margin:10px 0 4px;font-size:12px;color:var(--text2)}
+.settings input,.settings select{width:100%}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .hidden{display:none!important}
-main>*{min-width:0}
-.card{overflow-x:auto}
-@media (max-width:600px){main{padding:12px;gap:12px}.card{padding:12px}th,td{padding:5px 4px}}
+footer{max-width:1180px;margin:0 auto;padding:4px 20px 28px;font-size:12px;color:var(--muted)}
+
+@media (max-width:820px){
+  .charts{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  header{position:static}
+  .bar{padding:12px}
+  .controls{width:100%}
+  .seg{flex:1;min-width:0}
+  .seg button{flex:1;padding:4px 2px;white-space:nowrap;font-size:13px}
+  main{padding:12px;gap:12px}
+  .overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .overview .ov:first-child{grid-column:1/-1}
+  .ov .v{font-size:22px}
+  .card{padding:14px}
+  .card-head{flex-direction:column;gap:8px}
+  .actions{width:100%;justify-content:space-between}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chart svg,.chart .nodata{height:180px}
+  th,td{padding:6px 4px}
+}
 </style>
 </head>
 <body>
 <header>
-  <h1>Bảng thống kê game</h1>
-  <div class="controls">
-    <label for="range" class="status">Khoảng thời gian</label>
-    <select id="range">
-      <option value="7">7 ngày qua</option>
-      <option value="28" selected>28 ngày qua</option>
-      <option value="90">90 ngày qua</option>
-      <option value="month">Tháng này</option>
-      <option value="lastmonth">Tháng trước</option>
-    </select>
-    <button id="refresh">Tải lại</button>
-    <button id="openSettings">Cài đặt</button>
+  <div class="bar">
+    <h1>Bảng thống kê game<small id="rangeLabel"></small></h1>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Khoảng thời gian" id="rangeSeg">
+        <button data-r="7">7N</button>
+        <button data-r="28">28N</button>
+        <button data-r="90">90N</button>
+        <button data-r="month">Tháng này</button>
+        <button data-r="lastmonth">Tháng trước</button>
+      </div>
+      <button id="refresh" class="ghost" title="Tải lại" aria-label="Tải lại">↻</button>
+      <button id="openSettings" class="ghost" title="Cài đặt" aria-label="Cài đặt">⚙</button>
+    </div>
   </div>
 </header>
 
 <main>
   <section class="card settings hidden" id="settingsCard">
-    <div class="card-head"><h2>Cài đặt (lưu trong trình duyệt này, không lưu lên GitHub)</h2></div>
-    <label for="clientId">OAuth Client ID (dạng ...apps.googleusercontent.com)</label>
-    <input id="clientId" autocomplete="off" spellcheck="false">
-    <label for="bucket">Play: Cloud Storage bucket (dạng pubsite_prod_rev_..., lấy ở Play Console &gt; Download reports &gt; Copy Cloud Storage URI)</label>
-    <input id="bucket" autocomplete="off" spellcheck="false">
+    <div class="card-head"><div><h2>Cài đặt</h2><div class="sub">Chỉ lưu trong trình duyệt này, không đưa lên GitHub.</div></div></div>
+    <label for="bucket">Google Play: Cloud Storage URI (lấy ở Play Console &gt; Download reports &gt; Statistics &gt; Copy Cloud Storage URI)</label>
+    <input id="bucket" autocomplete="off" spellcheck="false" placeholder="gs://pubsite_prod_.../stats/installs/">
     <label for="currency">Đơn vị tiền</label>
     <select id="currency"><option>USD</option><option>VND</option></select>
-    <div class="row" style="margin-top:12px">
+    <details><summary>Nâng cao</summary>
+      <label for="clientId">OAuth Client ID (để trống để dùng ID có sẵn trong trang)</label>
+      <input id="clientId" autocomplete="off" spellcheck="false">
+    </details>
+    <div class="row" style="margin-top:14px">
       <button class="primary" id="saveSettings">Lưu</button>
+      <button id="closeSettings">Đóng</button>
       <button id="signOutAll">Đăng xuất tất cả</button>
     </div>
   </section>
 
+  <section class="overview" aria-label="Tổng quan">
+    <div class="ov"><div class="k"><span class="dot admob"></span><span class="dot adsense"></span>Doanh thu quảng cáo</div><div class="v" id="ovRev">–</div><div class="d" id="ovRevD">Đăng nhập AdMob hoặc AdSense để xem</div></div>
+    <div class="ov"><div class="k"><span class="dot play"></span>Lượt cài mới</div><div class="v" id="ovInst">–</div><div class="d" id="ovInstD">Đăng nhập Google Play để xem</div></div>
+    <div class="ov"><div class="k"><span class="dot play"></span>Thiết bị đang cài</div><div class="v" id="ovAct">–</div><div class="d" id="ovActD"></div></div>
+  </section>
+
   <section class="card" id="card-admob">
     <div class="card-head">
-      <h2>AdMob: doanh thu quảng cáo trong app</h2>
-      <div class="row"><span class="status" data-status></span><button class="primary" data-signin>Đăng nhập Google</button></div>
+      <div class="t"><span class="dot admob"></span><div><h2>AdMob</h2><div class="sub" data-sub>Doanh thu quảng cáo trong app</div></div></div>
+      <div class="actions"><span class="pill" data-status></span><button class="primary" data-signin>Đăng nhập Google</button></div>
     </div>
-    <div data-body><p class="empty">Chưa đăng nhập. Số liệu chỉ hiện sau khi đăng nhập bằng tài khoản có quyền xem AdMob.</p></div>
+    <div data-body><p class="empty">Đăng nhập bằng tài khoản có quyền xem AdMob để hiện số liệu.</p></div>
   </section>
 
   <section class="card" id="card-play">
     <div class="card-head">
-      <h2>Google Play: lượt cài đặt</h2>
-      <div class="row"><span class="status" data-status></span><button class="primary" data-signin>Đăng nhập Google</button></div>
+      <div class="t"><span class="dot play"></span><div><h2>Google Play</h2><div class="sub" data-sub>Lượt cài đặt</div></div></div>
+      <div class="actions"><span class="pill" data-status></span><button class="primary" data-signin>Đăng nhập Google</button></div>
     </div>
-    <div data-body><p class="empty">Chưa đăng nhập. Dùng tài khoản Play Console (cần bucket báo cáo trong phần Cài đặt).</p></div>
-    <p class="note">Số liệu Play lấy từ báo cáo tháng mà Google đẩy vào Cloud Storage, thường trễ 2 đến 7 ngày so với Play Console. Ngày gần nhất có thể chưa có.</p>
+    <div data-body><p class="empty">Đăng nhập bằng tài khoản Play Console (phgamedev218). Cần dán Cloud Storage URI trong Cài đặt.</p></div>
+    <p class="note">Số liệu Play lấy từ báo cáo Google đẩy vào Cloud Storage, thường trễ 2 đến 7 ngày so với Play Console.</p>
   </section>
 
   <section class="card" id="card-adsense">
     <div class="card-head">
-      <h2>AdSense: doanh thu quảng cáo web</h2>
-      <div class="row"><span class="status" data-status></span><button class="primary" data-signin>Đăng nhập Google</button></div>
+      <div class="t"><span class="dot adsense"></span><div><h2>AdSense</h2><div class="sub" data-sub>Doanh thu quảng cáo web</div></div></div>
+      <div class="actions"><span class="pill" data-status></span><button class="primary" data-signin>Đăng nhập Google</button></div>
     </div>
-    <div data-body><p class="empty">Chưa đăng nhập. Dùng tài khoản có AdSense.</p></div>
+    <div data-body><p class="empty">Đăng nhập bằng tài khoản có AdSense để hiện số liệu.</p></div>
   </section>
 </main>
+<footer>Số liệu chỉ tải trong trình duyệt của bạn sau khi đăng nhập; phiên đăng nhập tự hết hạn sau khoảng 1 giờ.</footer>
 
 <div class="tip" id="tip"></div>
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>
 "use strict";
-// ===== Cấu hình mặc định (Client ID có thể điền sẵn ở đây sau khi tạo; không phải bí mật) =====
 const DEFAULT_CLIENT_ID = "277398978385-jfl5b024s0bj6e61asalojaucve6765g.apps.googleusercontent.com";
 
 const SOURCES = {
-  admob:   { scope: "https://www.googleapis.com/auth/admob.report",        load: loadAdmob },
+  admob:   { scope: "https://www.googleapis.com/auth/admob.report",          load: loadAdmob },
   play:    { scope: "https://www.googleapis.com/auth/devstorage.read_only",  load: loadPlay },
   adsense: { scope: "https://www.googleapis.com/auth/adsense.readonly",      load: loadAdsense },
 };
 
 const $ = (s, r=document) => r.querySelector(s);
 const cfg = {
-  get clientId(){ return DEFAULT_CLIENT_ID || localStorage.getItem("dash.clientId") || ""; },
-  get bucket(){ return (localStorage.getItem("dash.bucket") || "").replace(/^gs:\/\//,"").replace(/\/.*$/,""); },
+  get clientId(){ return localStorage.getItem("dash.clientId") || DEFAULT_CLIENT_ID; },
+  get bucket(){ return (localStorage.getItem("dash.bucket") || "").trim().replace(/^gs:\/\//,"").replace(/\/.*$/,""); },
   get currency(){ return localStorage.getItem("dash.currency") || "USD"; },
+  get range(){ return localStorage.getItem("dash.range") || "28"; },
 };
 
-// ---------- token: chỉ trong sessionStorage, tự hết hạn ----------
+// ---------- token: chỉ trong sessionStorage ----------
 function getToken(src){
   try{
     const t = JSON.parse(sessionStorage.getItem("dash.tok."+src) || "null");
@@ -164,17 +238,16 @@ function setToken(src, resp){
 function clearToken(src){ sessionStorage.removeItem("dash.tok."+src); }
 
 function signIn(src){
-  if (!cfg.clientId){ openSettings(); setStatus(src, "Cần điền OAuth Client ID trong Cài đặt trước.", true); return; }
-  if (!window.google || !google.accounts || !google.accounts.oauth2){ setStatus(src, "Chưa tải xong thư viện đăng nhập Google, thử lại sau vài giây.", true); return; }
+  if (!window.google || !google.accounts || !google.accounts.oauth2){ setStatus(src, "Thư viện đăng nhập chưa tải xong, thử lại sau vài giây", "err"); return; }
   const client = google.accounts.oauth2.initTokenClient({
     client_id: cfg.clientId,
     scope: SOURCES[src].scope,
     prompt: "select_account",
     callback: (resp) => {
-      if (resp.error){ setStatus(src, "Đăng nhập lỗi: " + resp.error, true); return; }
+      if (resp.error){ setStatus(src, "Đăng nhập lỗi: " + resp.error, "err"); return; }
       setToken(src, resp); refresh(src);
     },
-    error_callback: (e) => setStatus(src, "Đăng nhập bị hủy (" + (e && e.type || "lỗi") + ").", true),
+    error_callback: (e) => setStatus(src, (e && e.type === "popup_failed_to_open") ? "Trình duyệt chặn cửa sổ đăng nhập, hãy cho phép popup" : "Đã hủy đăng nhập", "err"),
   });
   client.requestAccessToken();
 }
@@ -182,187 +255,270 @@ function signIn(src){
 async function api(src, url, opts={}){
   const tok = getToken(src);
   if (!tok) throw new Error("NEED_LOGIN");
-  const r = await fetch(url, {...opts, headers:{...(opts.headers||{}), Authorization:"Bearer "+tok}});
+  let r;
+  try{
+    r = await fetch(url, {...opts, headers:{...(opts.headers||{}), Authorization:"Bearer "+tok}});
+  }catch(e){
+    throw new Error("Không kết nối được tới " + new URL(url).host + " (mạng hoặc trình chặn quảng cáo có thể đang chặn)");
+  }
   if (r.status === 401){ clearToken(src); throw new Error("NEED_LOGIN"); }
   if (!r.ok){
-    let msg = r.status + " " + r.statusText;
+    let msg = "HTTP " + r.status;
     try{ const j = await r.json(); if (j.error && j.error.message) msg = j.error.message; }catch(e){}
     throw new Error(msg);
   }
   return r;
 }
 
-// ---------- khoảng ngày ----------
+// ---------- khoảng ngày (kèm kỳ trước cùng độ dài để so sánh) ----------
 function ymd(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function addDays(d, n){ const x = new Date(d); x.setDate(x.getDate()+n); return x; }
+function dayList(a, b){ const out = []; for (let d = new Date(a); d <= b; d = addDays(d,1)) out.push(ymd(d)); return out; }
 function getRange(){
-  const v = $("#range").value, today = new Date(); today.setHours(0,0,0,0);
+  const v = cfg.range, today = new Date(); today.setHours(0,0,0,0);
   let start, end = new Date(today);
   if (v === "month"){ start = new Date(today.getFullYear(), today.getMonth(), 1); }
   else if (v === "lastmonth"){ start = new Date(today.getFullYear(), today.getMonth()-1, 1); end = new Date(today.getFullYear(), today.getMonth(), 0); }
-  else { const n = +v; start = new Date(today); start.setDate(start.getDate()-(n-1)); }
-  const days = []; for (let d = new Date(start); d <= end; d.setDate(d.getDate()+1)) days.push(ymd(d));
-  return {start, end, days};
+  else { start = addDays(today, -(+v-1)); }
+  const days = dayList(start, end);
+  const prevEnd = addDays(start, -1), prevStart = addDays(prevEnd, -(days.length-1));
+  return {start, end, days, prevStart, prevEnd, prevDays: dayList(prevStart, prevEnd)};
 }
 const dparts = d => ({year:d.getFullYear(), month:d.getMonth()+1, day:d.getDate()});
-
-// ---------- định dạng ----------
-function money(v, cur){
-  const c = cur || cfg.currency;
-  return new Intl.NumberFormat("vi-VN",{style:"currency",currency:c,maximumFractionDigits: c==="VND"?0:2}).format(v||0);
-}
-const num = v => new Intl.NumberFormat("vi-VN").format(Math.round(v||0));
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const vnDate = s => s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4);
 const shortDate = s => s.slice(8,10)+"/"+s.slice(5,7);
 
-function setStatus(src, msg, err){
-  const el = $("#card-"+src+" [data-status]"); el.textContent = msg || ""; el.classList.toggle("err", !!err);
+// ---------- định dạng ----------
+function money(v){
+  const c = cfg.currency;
+  return new Intl.NumberFormat("vi-VN",{style:"currency",currency:c,maximumFractionDigits: c==="VND"?0:2}).format(v||0);
+}
+function moneyShort(v){
+  const c = cfg.currency;
+  return new Intl.NumberFormat("vi-VN",{style:"currency",currency:c,notation: Math.abs(v) >= 10000 ? "compact" : "standard",maximumFractionDigits: c==="VND"?0:2}).format(v||0);
+}
+const num = v => new Intl.NumberFormat("vi-VN").format(Math.round(v||0));
+const numShort = v => new Intl.NumberFormat("vi-VN",{notation: Math.abs(v) >= 10000 ? "compact" : "standard", maximumFractionDigits:1}).format(v||0);
+const pct = v => (v*100).toFixed(1).replace(".",",") + "%";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// So sánh với kỳ trước: mũi tên + chữ, không chỉ dựa vào màu.
+function delta(cur, prev, invert){
+  if (prev == null || !isFinite(prev)) return "";
+  if (!prev && !cur) return '<span class="delta flat">không đổi so với kỳ trước</span>';
+  if (!prev) return '<span class="delta up">▲ mới so với kỳ trước</span>';
+  const ch = (cur - prev) / Math.abs(prev);
+  if (Math.abs(ch) < 0.005) return '<span class="delta flat">● không đổi so với kỳ trước</span>';
+  const good = invert ? ch < 0 : ch > 0;
+  return `<span class="delta ${good ? "up" : "down"}">${ch > 0 ? "▲" : "▼"} ${pct(Math.abs(ch))} so với kỳ trước</span>`;
+}
+
+function setStatus(src, msg, kind){
+  const el = $("#card-"+src+" [data-status]"); el.textContent = msg || "";
+  el.className = "pill" + (kind ? " " + kind : "");
 }
 function setBody(src, html){ $("#card-"+src+" [data-body]").innerHTML = html; }
+function setSub(src, text){ $("#card-"+src+" [data-sub]").textContent = text; }
 function updateButton(src){
-  const b = $("#card-"+src+" [data-signin]");
-  b.textContent = getToken(src) ? "Đổi tài khoản" : "Đăng nhập Google";
+  const b = $("#card-"+src+" [data-signin]"); const on = !!getToken(src);
+  b.textContent = on ? "Đổi tài khoản" : "Đăng nhập Google";
+  b.classList.toggle("primary", !on); b.classList.toggle("ghost", on);
 }
 
 // ---------- vẽ ----------
 function tiles(list){
   return '<div class="tiles">' + list.map(t =>
-    `<div class="tile"><div class="k">${esc(t.k)}</div><div class="v">${esc(t.v)}</div>${t.d?`<div class="d">${esc(t.d)}</div>`:""}</div>`
+    `<div class="tile"><div class="k">${esc(t.k)}</div><div class="v">${esc(t.v)}</div><div class="d">${t.d || ""}</div></div>`
   ).join("") + "</div>";
 }
-// Biểu đồ một chuỗi (cột hoặc đường), có tooltip khi rê chuột.
 let chartSeq = 0; const charts = {};
-function chart(title, days, values, fmt, color, kind){
+function chart(title, days, values, fmt, axisFmt, color, kind, note){
+  const has = values.some(v => v);
+  const head = `<div class="title"><span>${esc(title)}</span>${note ? `<span>${esc(note)}</span>` : ""}</div>`;
+  if (!has) return `<div class="chart">${head}<div class="nodata">Chưa có số liệu trong khoảng này</div></div>`;
   const id = "c" + (++chartSeq);
-  charts[id] = {days, values, fmt, title};
-  const W = Math.max(340, Math.round($("#card-admob").clientWidth - (innerWidth <= 600 ? 26 : 38))), H = 220, L = 56, R = 8, T = 10, B = 26;
-  const max = Math.max(0, ...values.map(v => v||0)); const top = niceMax(max);
-  const pw = W-L-R, ph = H-T-B, n = days.length, step = pw / Math.max(n,1);
+  charts[id] = {days, values, fmt, title, axis: fmt === money ? moneyShort : numShort};
+  return `<div class="chart" data-chart-wrap="${id}" data-kind="${kind}" data-color="${color}">${head}<svg role="img" aria-label="${esc(title)}" data-chart="${id}"></svg>`+
+    `<details><summary>Xem dạng bảng</summary><div class="tablewrap"><table><thead><tr><th>Ngày</th><th>${esc(title)}</th></tr></thead><tbody>${
+      days.map((d,i) => `<tr><td>${vnDate(d)}</td><td>${values[i]==null ? "chưa có" : esc(fmt(values[i]))}</td></tr>`).join("")
+    }</tbody></table></div></details></div>`;
+}
+function drawChart(wrap){
+  const id = wrap.dataset.chartWrap, c = charts[id], svg = wrap.querySelector("svg");
+  const W = Math.max(280, Math.round(svg.getBoundingClientRect().width || 600));
+  const H = Math.round(svg.getBoundingClientRect().height || 200);
+  const vals = c.values, n = c.days.length;
+  const max = Math.max(0, ...vals.map(v => v||0));
+  const isInt = vals.every(v => v == null || Number.isInteger(v));
+  const step4 = niceStep(max / 5, isInt), nt = Math.max(1, Math.ceil(max / step4 - 1e-9)), top = step4 * nt;
+  const labels = Array.from({length: nt+1}, (_, i) => String(c.axis(step4*i)));
+  const L = 12 + Math.max(...labels.map(t => t.length)) * 6.4, R = 6, T = 8, B = 22, color = wrap.dataset.color, kind = wrap.dataset.kind;
+  const pw = W-L-R, ph = H-T-B, step = pw / Math.max(n,1);
   const y = v => T + ph - (top ? (v/top)*ph : 0);
   let g = "";
-  for (let i=0;i<=4;i++){ const v = top*i/4, yy = y(v);
-    g += `<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--grid)" stroke-width="1"/>`+
-         `<text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--text2)">${esc(fmt(v,true))}</text>`; }
-  const every = Math.ceil(n / Math.max(3, Math.floor(pw / 70)));
-  days.forEach((d,i) => { if (i % every === 0) g += `<text x="${L+step*i+step/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--text2)">${shortDate(d)}</text>`; });
+  for (let i=0;i<=nt;i++){ const v = step4*i, yy = Math.round(y(v))+.5;
+    g += `<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--grid)"/>`+
+         `<text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--text2)">${esc(labels[i])}</text>`; }
+  const every = Math.ceil(n / Math.max(2, Math.floor(pw / 64)));
+  c.days.forEach((d,i) => { if (i % every === 0) g += `<text x="${L+step*i+step/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--text2)">${shortDate(d)}</text>`; });
   let marks = "";
   if (kind === "line"){
-    const pts = values.map((v,i) => v==null ? null : [L+step*i+step/2, y(v)]);
-    let path = "", pen = false;
-    pts.forEach(p => { if (!p){ pen=false; return; } path += (pen?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1); pen = true; });
-    marks = `<path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-    if (n <= 31) pts.forEach(p => { if (p) marks += `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${color}" stroke="var(--surface)" stroke-width="2"/>`; });
+    const pts = vals.map((v,i) => v==null ? null : [L+step*i+step/2, y(v)]);
+    let path = "", area = "", pen = false, first = null, last = null;
+    pts.forEach(p => { if (!p){ pen=false; return; } path += (pen?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1); if (!first) first = p; last = p; pen = true; });
+    if (first && !vals.includes(null)) area = `<path d="${path}L${last[0]},${T+ph}L${first[0]},${T+ph}Z" fill="${color}" opacity=".12"/>`;
+    marks = area + `<path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
   } else {
-    const bw = Math.max(1, Math.min(28, step - 2));
-    values.forEach((v,i) => { if (!v) return; const x = L+step*i+(step-bw)/2, yy = y(v), h = T+ph-yy, r = Math.min(4, bw/2, h);
-      marks += `<path d="M${x},${T+ph}V${yy+r}Q${x},${yy} ${x+r},${yy}H${x+bw-r}Q${x+bw},${yy} ${x+bw},${yy+r}V${T+ph}Z" fill="${color}"/>`; });
+    const bw = Math.max(2, Math.min(26, step - 2));
+    vals.forEach((v,i) => { if (!v) return; const x = L+step*i+(step-bw)/2, yy = y(v), h = T+ph-yy, r = Math.min(4, bw/2, h);
+      marks += `<path data-i="${i}" d="M${x},${T+ph}V${yy+r}Q${x},${yy} ${x+r},${yy}H${x+bw-r}Q${x+bw},${yy} ${x+bw},${yy+r}V${T+ph}Z" fill="${color}"/>`; });
   }
-  marks += `<line data-cross x1="0" x2="0" y1="${T}" y2="${T+ph}" stroke="var(--muted)" stroke-width="1" visibility="hidden"/>`;
-  const svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(title)}" data-chart="${id}" data-l="${L}" data-step="${step}" data-w="${W}">${g}${marks}<rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/></svg>`;
-  const rows = days.map((d,i) => `<tr><td>${d}</td><td>${values[i]==null?"chưa có":esc(fmt(values[i]))}</td></tr>`).join("");
-  return `<div class="chart"><div class="title">${esc(title)}</div>${svg}<details><summary>Xem dạng bảng</summary><table><thead><tr><th>Ngày</th><th>${esc(title)}</th></tr></thead><tbody>${rows}</tbody></table></details></div>`;
+  marks += `<line data-cross x1="0" x2="0" y1="${T}" y2="${T+ph}" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/>`;
+  marks += `<circle data-dot r="4" fill="${color}" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.dataset.l = L; svg.dataset.step = step; svg.dataset.w = W; svg.dataset.top = top; svg.dataset.t = T; svg.dataset.ph = ph;
+  svg.innerHTML = g + marks + `<rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/>`;
 }
-function niceMax(v){ if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1,2,2.5,5,10]) if (v <= m*p) return m*p; return 10*p; }
+function niceStep(v, isInt){
+  if (isInt && v <= 1) return 1;
+  if (v <= 0) return 0.25;
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  for (const m of (isInt && p < 10 ? [1,2,5,10] : [1,2,2.5,5,10])) if (v <= m*p) return m*p;
+  return 10*p;
+}
+function layoutCharts(root=document){ root.querySelectorAll("[data-chart-wrap]").forEach(drawChart); }
+let rsz; window.addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(() => layoutCharts(), 120); });
 
-document.addEventListener("mousemove", e => {
-  const tip = $("#tip"); const svg = e.target.closest && e.target.closest("svg[data-chart]");
-  document.querySelectorAll("line[data-cross]").forEach(l => l.setAttribute("visibility","hidden"));
-  if (!svg){ tip.style.display = "none"; return; }
+function hover(e){
+  const tip = $("#tip"); const pt = e.touches ? e.touches[0] : e;
+  const svg = e.target.closest && e.target.closest("svg[data-chart]");
+  document.querySelectorAll("[data-cross],[data-dot]").forEach(l => l.setAttribute("visibility","hidden"));
+  if (!svg || !charts[svg.dataset.chart]){ tip.style.display = "none"; return; }
   const c = charts[svg.dataset.chart]; const box = svg.getBoundingClientRect();
-  const vx = (e.clientX - box.left) / box.width * (+svg.dataset.w); const L = +svg.dataset.l, step = +svg.dataset.step;
+  const vx = (pt.clientX - box.left) / box.width * (+svg.dataset.w); const L = +svg.dataset.l, step = +svg.dataset.step;
   const i = Math.floor((vx - L) / step); if (i < 0 || i >= c.days.length){ tip.style.display="none"; return; }
-  const cx = L + step*i + step/2; const cross = svg.querySelector("line[data-cross]");
-  cross.setAttribute("x1",cx); cross.setAttribute("x2",cx); cross.setAttribute("visibility","visible");
-  const v = c.values[i];
-  tip.innerHTML = `<b>${c.days[i]}</b><br>${esc(c.title)}: ${v==null?"chưa có":esc(c.fmt(v))}`;
+  const cx = L + step*i + step/2; const v = c.values[i];
+  const cross = svg.querySelector("[data-cross]"); cross.setAttribute("x1",cx); cross.setAttribute("x2",cx); cross.setAttribute("visibility","visible");
+  if (svg.closest("[data-kind]").dataset.kind === "line" && v != null){
+    const dot = svg.querySelector("[data-dot]"); const top = +svg.dataset.top, T = +svg.dataset.t, ph = +svg.dataset.ph;
+    dot.setAttribute("cx", cx); dot.setAttribute("cy", T + ph - (top ? v/top*ph : 0)); dot.setAttribute("visibility","visible");
+  }
+  tip.innerHTML = `<b>${vnDate(c.days[i])}</b><br>${esc(c.title)}: ${v==null ? "chưa có" : esc(c.fmt(v))}`;
   tip.style.display = "block";
-  const tx = Math.min(e.pageX + 12, window.scrollX + document.documentElement.clientWidth - tip.offsetWidth - 8);
-  tip.style.left = tx + "px"; tip.style.top = (e.pageY + 12) + "px";
-});
+  const x = pt.pageX + 12, maxX = window.scrollX + document.documentElement.clientWidth - tip.offsetWidth - 8;
+  tip.style.left = Math.min(x, maxX) + "px"; tip.style.top = (pt.pageY - tip.offsetHeight - 12) + "px";
+}
+document.addEventListener("mousemove", hover);
+document.addEventListener("touchstart", hover, {passive:true});
 
 function byAppTable(headers, rows){
   if (!rows.length) return "";
-  return `<details open><summary>Theo từng app</summary><table><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${
-    rows.map(r => `<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></details>`;
+  return `<details ${rows.length > 1 ? "open" : ""}><summary>Theo từng app</summary><div class="tablewrap"><table><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${
+    rows.map(r => `<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`;
+}
+
+// ---------- tổng quan ----------
+const overview = {};
+function renderOverview(){
+  const rev = ["admob","adsense"].filter(s => overview[s]);
+  if (rev.length){
+    const cur = rev.reduce((a,s)=>a+overview[s].rev,0), prev = rev.reduce((a,s)=>a+overview[s].prevRev,0);
+    $("#ovRev").textContent = money(cur);
+    $("#ovRevD").innerHTML = delta(cur, prev) || "";
+  }
+  if (overview.play){
+    $("#ovInst").textContent = num(overview.play.inst);
+    $("#ovInstD").innerHTML = delta(overview.play.inst, overview.play.prevInst);
+    $("#ovAct").textContent = num(overview.play.act);
+    $("#ovActD").textContent = overview.play.lastDay ? "tính đến " + vnDate(overview.play.lastDay) : "";
+  }
 }
 
 // ---------- AdMob ----------
 async function loadAdmob(){
-  const {start, end, days} = getRange();
+  const R = getRange();
   const acc = await (await api("admob", "https://admob.googleapis.com/v1/accounts")).json();
   const account = (acc.account || [])[0];
   if (!account) return '<p class="empty">Tài khoản Google này không có AdMob. Bấm "Đổi tài khoản".</p>';
+  setSub("admob", "Doanh thu quảng cáo trong app · " + (account.publisherId || account.name));
   const body = { reportSpec: {
-    dateRange: { startDate: dparts(start), endDate: dparts(end) },
+    dateRange: { startDate: dparts(R.prevStart), endDate: dparts(R.end) },
     dimensions: ["DATE","APP"],
     metrics: ["ESTIMATED_EARNINGS","IMPRESSIONS","CLICKS","AD_REQUESTS","MATCHED_REQUESTS"],
     localizationSettings: { currencyCode: cfg.currency },
   }};
-  const res = await (await api("admob", `https://admob.googleapis.com/v1/${account.name}:networkReport:generate`, {
+  const res = await (await api("admob", `https://admob.googleapis.com/v1/${account.name}/networkReport:generate`, {
     method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)})).json();
-  const daily = Object.fromEntries(days.map(d => [d, {earn:0, imp:0}]));
-  const apps = {}; let tot = {earn:0, imp:0, clk:0, req:0, mreq:0};
-  for (const item of res){
+  const daily = Object.fromEntries(R.days.map(d => [d, {earn:0, imp:0}]));
+  const inRange = new Set(R.days), inPrev = new Set(R.prevDays);
+  const apps = {}; const tot = {earn:0, imp:0, clk:0, req:0, mreq:0}, prev = {earn:0, imp:0, clk:0};
+  for (const item of (Array.isArray(res) ? res : [])){
     const r = item.row; if (!r) continue;
     const dv = r.dimensionValues, mv = r.metricValues;
     const ds = dv.DATE.value; const d = ds.slice(0,4)+"-"+ds.slice(4,6)+"-"+ds.slice(6,8);
-    const earn = +(mv.ESTIMATED_EARNINGS && mv.ESTIMATED_EARNINGS.microsValue || 0) / 1e6;
-    const imp = +(mv.IMPRESSIONS && mv.IMPRESSIONS.integerValue || 0);
-    const clk = +(mv.CLICKS && mv.CLICKS.integerValue || 0);
-    const req = +(mv.AD_REQUESTS && mv.AD_REQUESTS.integerValue || 0);
-    const mreq = +(mv.MATCHED_REQUESTS && mv.MATCHED_REQUESTS.integerValue || 0);
-    if (daily[d]){ daily[d].earn += earn; daily[d].imp += imp; }
+    const m = k => +((mv[k] && (mv[k].microsValue != null ? mv[k].microsValue / 1e6 : mv[k].integerValue)) || 0);
+    const earn = m("ESTIMATED_EARNINGS"), imp = m("IMPRESSIONS"), clk = m("CLICKS");
+    if (inPrev.has(d)){ prev.earn += earn; prev.imp += imp; prev.clk += clk; continue; }
+    if (!inRange.has(d)) continue;
+    daily[d].earn += earn; daily[d].imp += imp;
     const name = dv.APP.displayLabel || dv.APP.value;
     const a = apps[name] || (apps[name] = {earn:0, imp:0, clk:0});
     a.earn += earn; a.imp += imp; a.clk += clk;
-    tot.earn += earn; tot.imp += imp; tot.clk += clk; tot.req += req; tot.mreq += mreq;
+    tot.earn += earn; tot.imp += imp; tot.clk += clk; tot.req += m("AD_REQUESTS"); tot.mreq += m("MATCHED_REQUESTS");
   }
-  const ecpm = tot.imp ? tot.earn / tot.imp * 1000 : 0;
+  overview.admob = {rev: tot.earn, prevRev: prev.earn}; renderOverview();
+  const ecpm = tot.imp ? tot.earn / tot.imp * 1000 : 0, pEcpm = prev.imp ? prev.earn / prev.imp * 1000 : null;
   const appRows = Object.entries(apps).sort((a,b)=>b[1].earn-a[1].earn)
     .map(([n,a]) => [n, money(a.earn), num(a.imp), a.imp ? money(a.earn/a.imp*1000) : "–", num(a.clk)]);
-  return `<div class="status" style="margin-bottom:8px">Tài khoản ${esc(account.publisherId || account.name)}</div>` +
-    tiles([
-      {k:"Doanh thu ước tính", v: money(tot.earn)},
-      {k:"Lượt hiển thị", v: num(tot.imp)},
-      {k:"eCPM", v: money(ecpm)},
-      {k:"Lượt nhấp", v: num(tot.clk)},
-      {k:"Tỷ lệ khớp", v: tot.req ? (tot.mreq/tot.req*100).toFixed(1).replace(".",",")+"%" : "–", d: num(tot.req)+" yêu cầu"},
+  return tiles([
+      {k:"Doanh thu ước tính", v: money(tot.earn), d: delta(tot.earn, prev.earn)},
+      {k:"Lượt hiển thị", v: num(tot.imp), d: delta(tot.imp, prev.imp)},
+      {k:"eCPM", v: money(ecpm), d: pEcpm == null ? "" : delta(ecpm, pEcpm)},
+      {k:"Tỷ lệ khớp", v: tot.req ? pct(tot.mreq/tot.req) : "–", d: num(tot.req) + " yêu cầu"},
     ]) +
-    chart("Doanh thu mỗi ngày", days, days.map(d=>daily[d].earn), (v,ax)=>money(v), "var(--s1)", "bar") +
-    chart("Lượt hiển thị mỗi ngày", days, days.map(d=>daily[d].imp), v=>num(v), "var(--s1)", "line") +
+    `<div class="charts">` +
+      chart("Doanh thu mỗi ngày", R.days, R.days.map(d=>daily[d].earn), money, null, "var(--admob)", "bar") +
+      chart("Lượt hiển thị mỗi ngày", R.days, R.days.map(d=>daily[d].imp), num, null, "var(--admob)", "line") +
+    `</div>` +
     byAppTable(["App","Doanh thu","Hiển thị","eCPM","Nhấp"], appRows);
 }
 
 // ---------- AdSense ----------
 async function loadAdsense(){
-  const {start, end, days} = getRange();
+  const R = getRange();
   const acc = await (await api("adsense", "https://adsense.googleapis.com/v2/accounts")).json();
   const account = (acc.accounts || [])[0];
   if (!account) return '<p class="empty">Tài khoản Google này không có AdSense. Bấm "Đổi tài khoản".</p>';
+  setSub("adsense", "Doanh thu quảng cáo web · " + (account.displayName || account.name));
   const p = new URLSearchParams({dateRange:"CUSTOM", currencyCode: cfg.currency});
-  const s = dparts(start), e = dparts(end);
+  const s = dparts(R.prevStart), e = dparts(R.end);
   p.set("startDate.year",s.year); p.set("startDate.month",s.month); p.set("startDate.day",s.day);
   p.set("endDate.year",e.year); p.set("endDate.month",e.month); p.set("endDate.day",e.day);
   p.append("dimensions","DATE");
   for (const m of ["ESTIMATED_EARNINGS","PAGE_VIEWS","IMPRESSIONS","CLICKS"]) p.append("metrics", m);
   const res = await (await api("adsense", `https://adsense.googleapis.com/v2/${account.name}/reports:generate?${p}`)).json();
-  const H = (res.headers||[]).map(h => h.name);
-  const ix = n => H.indexOf(n);
-  const daily = Object.fromEntries(days.map(d => [d, {earn:0, pv:0}]));
+  const H = (res.headers||[]).map(h => h.name); const ix = n => H.indexOf(n);
+  const daily = Object.fromEntries(R.days.map(d => [d, {earn:0, pv:0}]));
+  const inPrev = new Set(R.prevDays);
+  const tot = {earn:0, pv:0, imp:0, clk:0}, prev = {earn:0, pv:0, imp:0, clk:0};
   for (const r of (res.rows||[])){
     const c = r.cells.map(x => x.value); const d = c[ix("DATE")];
-    if (daily[d]){ daily[d].earn = +c[ix("ESTIMATED_EARNINGS")] || 0; daily[d].pv = +c[ix("PAGE_VIEWS")] || 0; }
+    const v = {earn:+c[ix("ESTIMATED_EARNINGS")]||0, pv:+c[ix("PAGE_VIEWS")]||0, imp:+c[ix("IMPRESSIONS")]||0, clk:+c[ix("CLICKS")]||0};
+    const t = inPrev.has(d) ? prev : (daily[d] ? tot : null); if (!t) continue;
+    for (const k in v) t[k] += v[k];
+    if (daily[d]){ daily[d].earn = v.earn; daily[d].pv = v.pv; }
   }
-  const t = res.totals ? res.totals.cells.map(x => x.value) : [];
-  const tv = n => +(t[ix(n)] || 0);
-  return `<div class="status" style="margin-bottom:8px">Tài khoản ${esc(account.displayName || account.name)}</div>` +
-    tiles([
-      {k:"Doanh thu ước tính", v: money(tv("ESTIMATED_EARNINGS"))},
-      {k:"Lượt xem trang", v: num(tv("PAGE_VIEWS"))},
-      {k:"Lượt hiển thị", v: num(tv("IMPRESSIONS"))},
-      {k:"Lượt nhấp", v: num(tv("CLICKS"))},
+  overview.adsense = {rev: tot.earn, prevRev: prev.earn}; renderOverview();
+  return tiles([
+      {k:"Doanh thu ước tính", v: money(tot.earn), d: delta(tot.earn, prev.earn)},
+      {k:"Lượt xem trang", v: num(tot.pv), d: delta(tot.pv, prev.pv)},
+      {k:"Lượt hiển thị", v: num(tot.imp), d: delta(tot.imp, prev.imp)},
+      {k:"Lượt nhấp", v: num(tot.clk), d: delta(tot.clk, prev.clk)},
     ]) +
-    chart("Doanh thu mỗi ngày", days, days.map(d=>daily[d].earn), v=>money(v), "var(--s3)", "bar") +
-    chart("Lượt xem trang mỗi ngày", days, days.map(d=>daily[d].pv), v=>num(v), "var(--s3)", "line");
+    `<div class="charts">` +
+      chart("Doanh thu mỗi ngày", R.days, R.days.map(d=>daily[d].earn), money, null, "var(--adsense)", "bar") +
+      chart("Lượt xem trang mỗi ngày", R.days, R.days.map(d=>daily[d].pv), num, null, "var(--adsense)", "line") +
+    `</div>`;
 }
 
 // ---------- Google Play (báo cáo installs trong Cloud Storage) ----------
@@ -393,10 +549,9 @@ function col(header, names){
 }
 async function loadPlay(){
   const bucket = cfg.bucket;
-  if (!bucket) return '<p class="empty">Chưa có tên bucket. Mở Cài đặt và dán Cloud Storage URI (pubsite_prod_rev_...) từ Play Console.</p>';
-  const {start, end, days} = getRange();
-  const months = new Set(); for (const d of days) months.add(d.slice(0,4)+d.slice(5,7));
-  // Liệt kê file overview của các tháng trong khoảng
+  if (!bucket) return '<p class="empty">Chưa có Cloud Storage URI. Bấm ⚙ Cài đặt và dán URI lấy từ Play Console.</p>';
+  const R = getRange();
+  const months = new Set(); for (const d of R.prevDays.concat(R.days)) months.add(d.slice(0,4)+d.slice(5,7));
   let names = [], pageToken = "";
   do {
     const p = new URLSearchParams({prefix:"stats/installs/installs_", fields:"items(name),nextPageToken", maxResults:"1000"});
@@ -405,80 +560,106 @@ async function loadPlay(){
     for (const it of (j.items||[])) names.push(it.name);
     pageToken = j.nextPageToken || "";
   } while (pageToken);
-  const files = names.filter(n => /_(\d{6})_overview\.csv$/.test(n) && months.has(n.match(/_(\d{6})_overview\.csv$/)[1]));
-  if (!files.length) return `<p class="empty">Không thấy báo cáo installs cho khoảng này trong bucket (đã thấy ${names.length} file). Báo cáo tháng mới có thể chưa được tạo.</p>`;
+  const re = /_(\d{6})_overview\.csv$/;
+  const files = names.filter(n => re.test(n) && months.has(n.match(re)[1]));
+  if (!files.length) return `<p class="empty">Chưa có báo cáo lượt cài cho khoảng này (bucket có ${names.length} file). Báo cáo tháng mới có thể chưa được tạo.</p>`;
 
-  const daily = Object.fromEntries(days.map(d => [d, {inst:0, uninst:0, seen:false}]));
-  const apps = {};
-  for (const name of files){
-    const buf = await (await api("play", `https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(bucket)}/o/${encodeURIComponent(name)}?alt=media`)).arrayBuffer();
-    const rows = parseCsv(decodeReport(buf)).filter(r => r.length > 1);
+  const daily = Object.fromEntries(R.days.map(d => [d, {inst:0, un:0, seen:false}]));
+  const inPrev = new Set(R.prevDays);
+  const apps = {}; let prevInst = 0, prevUn = 0, prevSeen = false;
+  const texts = await Promise.all(files.map(async name =>
+    decodeReport(await (await api("play", `https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(bucket)}/o/${encodeURIComponent(name)}?alt=media`)).arrayBuffer())));
+  for (const text of texts){
+    const rows = parseCsv(text).filter(r => r.length > 1);
     const head = rows.shift();
     const cDate = col(head, ["date"]), cPkg = col(head, ["package name","package_name"]);
     const cInst = col(head, ["daily user installs","daily device installs"]);
     const cUn = col(head, ["daily user uninstalls","daily device uninstalls"]);
     const cAct = col(head, ["active device installs","installs on active devices","current device installs"]);
-    const cTot = col(head, ["total user installs"]);
     for (const r of rows){
       const d = (r[cDate]||"").trim(); const pkg = (r[cPkg]||"").trim();
       const inst = +r[cInst] || 0, un = cUn >= 0 ? (+r[cUn] || 0) : 0;
-      if (daily[d]){ daily[d].inst += inst; daily[d].uninst += un; daily[d].seen = true; }
-      const a = apps[pkg] || (apps[pkg] = {inst:0, un:0, act:0, tot:0, last:""});
-      if (d >= ymd(start) && d <= ymd(end)){ a.inst += inst; a.un += un; }
-      if (d >= a.last){ a.last = d; a.act = cAct >= 0 ? (+r[cAct]||0) : 0; a.tot = cTot >= 0 ? (+r[cTot]||0) : 0; }
+      if (inPrev.has(d)){ prevInst += inst; prevUn += un; prevSeen = true; continue; }
+      if (!daily[d]) continue;
+      daily[d].inst += inst; daily[d].un += un; daily[d].seen = true;
+      const a = apps[pkg] || (apps[pkg] = {inst:0, un:0, act:0, last:""});
+      a.inst += inst; a.un += un;
+      if (d >= a.last){ a.last = d; a.act = cAct >= 0 ? (+r[cAct]||0) : 0; }
     }
   }
   let inst = 0, un = 0, lastDay = "";
-  for (const d of days){ if (daily[d].seen){ inst += daily[d].inst; un += daily[d].uninst; lastDay = d; } }
+  for (const d of R.days){ if (daily[d].seen){ inst += daily[d].inst; un += daily[d].un; lastDay = d; } }
   const act = Object.values(apps).reduce((s,a)=>s+a.act,0);
-  const tot = Object.values(apps).reduce((s,a)=>s+a.tot,0);
+  overview.play = {inst, prevInst: prevSeen ? prevInst : null, act, lastDay}; renderOverview();
+  setSub("play", "Lượt cài đặt · có số liệu đến " + (lastDay ? vnDate(lastDay) : "–"));
   const appRows = Object.entries(apps).sort((a,b)=>b[1].inst-a[1].inst)
-    .map(([p,a]) => [p, num(a.inst), num(a.un), num(a.act), num(a.tot)]);
+    .map(([p,a]) => [p, num(a.inst), num(a.un), num(a.act)]);
   return tiles([
-      {k:"Lượt cài mới (người dùng)", v: num(inst)},
-      {k:"Lượt gỡ", v: num(un)},
-      {k:"Thiết bị đang cài", v: num(act), d: lastDay ? "tính đến "+lastDay : ""},
-      {k:"Tổng người dùng đã cài", v: num(tot)},
+      {k:"Lượt cài mới", v: num(inst), d: prevSeen ? delta(inst, prevInst) : ""},
+      {k:"Lượt gỡ", v: num(un), d: prevSeen ? delta(un, prevUn, true) : ""},
+      {k:"Thiết bị đang cài", v: num(act), d: lastDay ? "tính đến " + vnDate(lastDay) : ""},
+      {k:"Cài mới ròng", v: (inst-un >= 0 ? "+" : "") + num(inst-un), d: "cài mới trừ lượt gỡ"},
     ]) +
-    chart("Lượt cài mới mỗi ngày", days, days.map(d=>daily[d].seen ? daily[d].inst : null), v=>num(v), "var(--s2)", "bar") +
-    byAppTable(["Gói (package)","Cài mới","Gỡ","Thiết bị đang cài","Tổng đã cài"], appRows);
+    `<div class="charts">` +
+      chart("Lượt cài mới mỗi ngày", R.days, R.days.map(d=>daily[d].seen ? daily[d].inst : null), num, null, "var(--play)", "bar") +
+      chart("Lượt gỡ mỗi ngày", R.days, R.days.map(d=>daily[d].seen ? daily[d].un : null), num, null, "var(--play)", "bar") +
+    `</div>` +
+    byAppTable(["Gói (package)","Cài mới","Gỡ","Thiết bị đang cài"], appRows);
 }
 
 // ---------- điều phối ----------
 async function refresh(src){
   updateButton(src);
-  if (!getToken(src)){ return; }
-  setStatus(src, "Đang tải...");
+  if (!getToken(src)) return;
+  setStatus(src, "Đang tải", "load");
   try{
     const html = await SOURCES[src].load();
-    setBody(src, html); setStatus(src, "Cập nhật " + new Date().toLocaleTimeString("vi-VN"));
+    const body = $("#card-"+src+" [data-body]"); body.innerHTML = html; layoutCharts(body);
+    setStatus(src, "Cập nhật " + new Date().toLocaleTimeString("vi-VN", {hour:"2-digit", minute:"2-digit"}));
   }catch(e){
-    if (e.message === "NEED_LOGIN"){ setStatus(src, "Phiên đăng nhập đã hết hạn, đăng nhập lại.", true); updateButton(src); }
-    else setStatus(src, "Lỗi: " + e.message, true);
+    if (e.message === "NEED_LOGIN"){
+      setStatus(src, "Phiên đăng nhập đã hết hạn", "err"); updateButton(src);
+      setBody(src, '<p class="empty">Bấm "Đăng nhập Google" để xem lại số liệu.</p>');
+    } else {
+      setStatus(src, "Lỗi", "err");
+      setBody(src, '<p class="empty">Không tải được số liệu: ' + esc(e.message) + '. Bấm ↻ để thử lại; nếu vẫn lỗi, chụp màn hình gửi lại.</p>');
+    }
   }
 }
-function refreshAll(){ for (const s in SOURCES) refresh(s); }
+function rangeText(){
+  const R = getRange();
+  return vnDate(ymd(R.start)) + " – " + vnDate(ymd(R.end)) + " · so với " + R.days.length + " ngày trước đó";
+}
+function refreshAll(){
+  document.querySelectorAll("#rangeSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.r === cfg.range)));
+  $("#rangeLabel").textContent = rangeText();
+  for (const k of ["admob","adsense","play"]) delete overview[k];
+  for (const s in SOURCES) refresh(s);
+}
 function openSettings(){
   $("#settingsCard").classList.remove("hidden");
-  $("#clientId").value = cfg.clientId; $("#bucket").value = cfg.bucket; $("#currency").value = cfg.currency;
+  $("#clientId").value = localStorage.getItem("dash.clientId") || "";
+  $("#bucket").value = localStorage.getItem("dash.bucket") || ""; $("#currency").value = cfg.currency;
+  $("#bucket").focus();
 }
 for (const s in SOURCES) $("#card-"+s+" [data-signin]").addEventListener("click", () => signIn(s));
-$("#range").addEventListener("change", refreshAll);
+$("#rangeSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; localStorage.setItem("dash.range", b.dataset.r); refreshAll(); });
 $("#refresh").addEventListener("click", refreshAll);
-$("#openSettings").addEventListener("click", () => $("#settingsCard").classList.toggle("hidden") || openSettings());
+$("#openSettings").addEventListener("click", () => $("#settingsCard").classList.contains("hidden") ? openSettings() : $("#settingsCard").classList.add("hidden"));
+$("#closeSettings").addEventListener("click", () => $("#settingsCard").classList.add("hidden"));
 $("#saveSettings").addEventListener("click", () => {
-  localStorage.setItem("dash.clientId", $("#clientId").value.trim());
+  const cid = $("#clientId").value.trim();
+  if (cid) localStorage.setItem("dash.clientId", cid); else localStorage.removeItem("dash.clientId");
   localStorage.setItem("dash.bucket", $("#bucket").value.trim());
   localStorage.setItem("dash.currency", $("#currency").value);
   $("#settingsCard").classList.add("hidden"); refreshAll();
 });
 $("#signOutAll").addEventListener("click", () => {
   for (const s in SOURCES){
-    const t = getToken(s); if (t && window.google) google.accounts.oauth2.revoke(t, ()=>{});
+    const t = getToken(s); if (t && window.google && google.accounts) google.accounts.oauth2.revoke(t, ()=>{});
     clearToken(s); setBody(s, '<p class="empty">Đã đăng xuất.</p>'); setStatus(s, ""); updateButton(s);
   }
 });
-if (!cfg.clientId) openSettings();
 refreshAll();
 </script>
 </body>
