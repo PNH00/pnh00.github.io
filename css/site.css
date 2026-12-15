@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Chakra+Petch:wght@600;700&family=Noto+Serif:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600&display=swap');
 :root{
   --night:#141318; --night2:#1c1a20; --card:rgba(38,35,40,.78); --line:rgba(232,196,128,.22);
   --ink:#f3ecdf; --muted:#bdb4a6; --gold:#e9b45a; --gold2:#f4cf86; --red:#c0392b;
@@ -158,8 +158,7 @@ img{max-width:100%}
 .gcard .btns{margin-top:auto;padding-top:8px}
 .gcard.ls{--accent:#f2b84b}
 .gcard.bk{--accent:#d9534a}
-.gcard.fj{--accent:#4b8fe2}
-.gcard.fj .pic .tag{background:#4b8fe2;color:#fff}
+.gcard.fj{--accent:#ff7a1a}
 .gcard{border-top:3px solid var(--accent)}
 .gcard.bk .pic{background-color:#efe7d6}
 .note{margin:38px auto 0;max-width:720px;text-align:center;color:var(--muted);font-size:15px}
@@ -171,28 +170,77 @@ html{background:#141318}
 .js span[data-lang].on{display:inline}
 .vi-title{font-size:clamp(44px,8vw,72px);margin:0 0 12px;color:var(--gold2);text-shadow:0 0 24px rgba(255,200,110,.45),0 3px 0 #7a3b14}
 
-/* Fighter Jets Battle: own look (steel-blue sky, jet icon), no lantern styling */
-body.fjb{
-  --night:#0b1626; --night2:#14284a; --card:rgba(20,40,72,.72); --line:rgba(120,175,240,.28);
-  --gold:#4b8fe2; --gold2:#8fc3ff; --red:#4b8fe2;
+/* ===== Per-game looks (Details + Privacy pages). The hub keeps the shared PH Game Dev look. ===== */
+
+/* Lantern Street: warm moonlit night, lantern icon (same as the Details page already had) */
+body.ls{
+  --night:#0f1430; --night2:#1b2150; --card:rgba(30,38,80,.72); --line:rgba(242,184,75,.28);
+  --gold:#f2b84b; --gold2:#ffd27a; --red:#e2513b;
   background:
-    radial-gradient(1100px 560px at 80% -10%, rgba(120,175,240,.20), transparent 60%),
-    radial-gradient(900px 500px at 0% 25%, rgba(75,143,226,.12), transparent 60%),
-    linear-gradient(180deg,var(--night) 0%,var(--night2) 75%,#1a2f55 100%);
+    radial-gradient(1200px 600px at 80% -10%, rgba(255,214,140,.16), transparent 60%),
+    radial-gradient(900px 500px at 0% 20%, rgba(226,81,59,.10), transparent 60%),
+    linear-gradient(180deg,var(--night) 0%,var(--night2) 70%,#241a3a 100%);
+  background-attachment:fixed;
+}
+body.ls::before{
+  opacity:.7;
+  background-image:
+    radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),
+    radial-gradient(1px 1px at 120px 80px,#fff,transparent),
+    radial-gradient(1.2px 1.2px at 200px 160px,#ffe9b8,transparent),
+    radial-gradient(1px 1px at 60px 200px,#fff,transparent),
+    radial-gradient(1.4px 1.4px at 260px 40px,#fff,transparent);
+  background-size:300px 240px;
+}
+
+/* Brushblade: paper and ink. Cream paper, black ink, red seal. Serif titles. */
+body.bk{
+  --night:#efe7d6; --night2:#e4d9c2; --card:rgba(255,251,242,.78); --line:rgba(60,40,20,.22);
+  --ink:#1d1a17; --muted:#5d5448; --gold:#b8352b; --gold2:#a12c23; --red:#b8352b;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(255,255,255,.55), transparent 60%),
+    radial-gradient(700px 420px at -5% 100%, rgba(29,26,23,.10), transparent 60%),
+    linear-gradient(180deg,var(--night) 0%,var(--night2) 100%);
+  background-attachment:fixed;
+}
+body.bk::before{opacity:.5;background-image:radial-gradient(rgba(60,40,20,.10) 1px,transparent 1px);background-size:5px 5px}
+body.bk h1,body.bk h2,body.bk h3,body.bk .brand{font-family:"Noto Serif","Songti SC",Georgia,"Times New Roman",serif;font-weight:800;letter-spacing:0}
+body.bk .brand .dot{width:24px;height:24px;border-radius:0;box-shadow:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><g transform='rotate(45 12 12)'><path fill='%231d1a17' d='M12 1.5l1.9 4.2v10.3h-3.8V5.7z'/><rect x='7.5' y='16' width='9' height='2' rx='1' fill='%23b8352b'/><rect x='11' y='18' width='2' height='4.5' rx='1' fill='%231d1a17'/></g></svg>") center/contain no-repeat}
+body.bk .policy h1{border-bottom:3px solid #1d1a17;padding-bottom:8px;display:inline-block}
+body.bk .card{box-shadow:0 10px 30px rgba(60,40,20,.12);backdrop-filter:none}
+body.bk .btn{background:rgba(255,255,255,.4)}
+body.bk .btn.primary{background:#b8352b;color:#fff3e6;box-shadow:0 6px 16px rgba(184,53,43,.3)}
+body.bk .btn.primary:hover{color:#fff3e6}
+body.bk .lang{background:rgba(29,26,23,.08)}
+body.bk .lang button.on{background:#1d1a17;color:#efe7d6}
+body.bk .policy code{background:rgba(29,26,23,.08)}
+body.bk .policy h2{color:#b8352b}
+
+/* Fighter Jets Battle: cold sky blue with afterburner orange. Techy heading font, radar grid, jet icon. */
+body.fjb{
+  --night:#0a1424; --night2:#12284a; --card:rgba(16,36,68,.74); --line:rgba(130,185,245,.26);
+  --ink:#eaf3ff; --muted:#a9bdd6; --gold:#ff7a1a; --gold2:#ffa85c; --red:#ff7a1a;
+  background:
+    radial-gradient(1100px 560px at 80% -10%, rgba(120,180,255,.22), transparent 60%),
+    radial-gradient(800px 420px at 0% 100%, rgba(255,122,26,.10), transparent 60%),
+    linear-gradient(180deg,var(--night) 0%,var(--night2) 70%,#1c3563 100%);
   background-attachment:fixed;
 }
 body.fjb::before{
-  opacity:.5;
-  background-image:linear-gradient(rgba(143,195,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(143,195,255,.06) 1px,transparent 1px);
+  opacity:.55;
+  background-image:linear-gradient(rgba(143,195,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(143,195,255,.07) 1px,transparent 1px);
   background-size:48px 48px;
 }
-body.fjb .brand .dot{width:20px;height:20px;border-radius:0;box-shadow:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%238fc3ff' d='M12 1.5c.7 0 1.3 1.6 1.5 4l.3 4.6 8.2 5.2v2.4l-8.3-2.2.2 3.7 2.3 1.7V22l-4.2-1.1L7.8 22v-1.9l2.3-1.7.2-3.7L2 16.7v-2.4l8.2-5.2.3-4.6c.2-2.4.8-4 1.5-4z'/></svg>") center/contain no-repeat;filter:drop-shadow(0 0 6px rgba(143,195,255,.7))}
-body.fjb .btn.primary{background:linear-gradient(180deg,#8fc3ff,#4b8fe2);color:#06121f;box-shadow:0 6px 20px rgba(75,143,226,.35)}
-body.fjb .btn.primary:hover{color:#06121f}
-body.fjb .lang button.on{background:#4b8fe2;color:#06121f}
-body.fjb .pill{background:rgba(75,143,226,.16)}
-.gcard.fj .btn.primary{background:linear-gradient(180deg,#8fc3ff,#4b8fe2);color:#06121f;box-shadow:0 6px 20px rgba(75,143,226,.35)}
-.gcard.fj .btn:hover{border-color:#4b8fe2;color:#8fc3ff}
+body.fjb h1,body.fjb h2,body.fjb h3,body.fjb .brand{font-family:"Chakra Petch","Be Vietnam Pro",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.8px}
+body.fjb .policy h2{font-size:19px}
+body.fjb .brand .dot{width:24px;height:24px;border-radius:0;box-shadow:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23a9d6ff' d='M12 1.5c.7 0 1.3 1.6 1.5 4l.3 4.6 8.2 5.2v2.4l-8.3-2.2.2 3.7 2.3 1.7V22l-4.2-1.1L7.8 22v-1.9l2.3-1.7.2-3.7L2 16.7v-2.4l8.2-5.2.3-4.6c.2-2.4.8-4 1.5-4z'/><path fill='%23ff8a2a' d='M10.6 22l1.4 2 1.4-2z'/></svg>") center/contain no-repeat;filter:drop-shadow(0 0 6px rgba(120,180,255,.6))}
+body.fjb .btn.primary{background:linear-gradient(180deg,#ffa85c,#ff7a1a);color:#1f0e00;box-shadow:0 6px 20px rgba(255,122,26,.35)}
+body.fjb .btn.primary:hover{color:#1f0e00}
+body.fjb .btn:hover{border-color:#ff7a1a;color:#ffa85c}
+body.fjb .lang button.on{background:#ff7a1a;color:#1f0e00}
+body.fjb .hero .art img{border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px rgba(130,185,245,.4)}
+body.fjb .card{border-radius:10px}
 
-/* Brushblade: ink sword icon */
-body.bk .brand .dot{width:24px;height:24px;border-radius:0;box-shadow:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><g transform='rotate(45 12 12)'><path fill='%23efe7d6' d='M12 1.5l1.9 4.2v10.3h-3.8V5.7z'/><rect x='7.5' y='16' width='9' height='2' rx='1' fill='%23d9534a'/><rect x='11' y='18' width='2' height='4.5' rx='1' fill='%23efe7d6'/></g></svg>") center/contain no-repeat;filter:drop-shadow(0 0 5px rgba(217,83,74,.55))}
+.gcard.fj .pic .tag{background:#ff7a1a;color:#1f0e00}
+.gcard.fj .btn.primary{background:linear-gradient(180deg,#ffa85c,#ff7a1a);color:#1f0e00;box-shadow:0 6px 20px rgba(255,122,26,.35)}
+.gcard.fj .btn:hover{border-color:#ff7a1a;color:#ffa85c}
