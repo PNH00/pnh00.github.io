@@ -52,6 +52,7 @@ h1 small{display:block;font-size:12px;font-weight:400;color:var(--text2)}
 .controls{display:flex;gap:8px;align-items:center}
 .seg{display:inline-flex;border:1px solid var(--border);border-radius:9px;padding:2px;background:var(--surface)}
 .seg button{border:none;background:transparent;min-height:30px;padding:4px 10px;border-radius:7px;color:var(--text2)}
+#rangeMore{min-height:36px;padding:6px 8px}
 .seg button[aria-pressed="true"]{background:var(--surface2);color:var(--text);font-weight:600;box-shadow:inset 0 0 0 1px var(--border)}
 
 main{max-width:1180px;margin:0 auto;padding:20px;display:grid;gap:16px}
@@ -118,8 +119,9 @@ footer{max-width:1180px;margin:0 auto;padding:4px 20px 28px;font-size:12px;color
 @media (max-width:600px){
   header{position:static}
   .bar{padding:12px}
-  .controls{width:100%}
-  .seg{flex:1;min-width:0}
+  .controls{width:100%;flex-wrap:wrap}
+  .seg{flex:1 1 100%;min-width:0;order:1}
+  #rangeMore{flex:1}
   .seg button{flex:1;padding:4px 2px;white-space:nowrap;font-size:13px}
   main{padding:12px;gap:12px}
   .overview{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -143,9 +145,22 @@ footer{max-width:1180px;margin:0 auto;padding:4px 20px 28px;font-size:12px;color
         <button data-r="7">7N</button>
         <button data-r="28">28N</button>
         <button data-r="90">90N</button>
-        <button data-r="month">Tháng này</button>
-        <button data-r="lastmonth">Tháng trước</button>
+        <button data-r="365">1 năm</button>
+        <button data-r="all">Tất cả</button>
       </div>
+      <select id="rangeMore" aria-label="Khoảng thời gian khác">
+        <option value="1">Hôm qua</option>
+        <option value="7">7 ngày qua</option>
+        <option value="14">14 ngày qua</option>
+        <option value="28">28 ngày qua</option>
+        <option value="90">90 ngày qua</option>
+        <option value="180">6 tháng qua</option>
+        <option value="365">1 năm qua</option>
+        <option value="month">Tháng này</option>
+        <option value="lastmonth">Tháng trước</option>
+        <option value="year">Năm nay</option>
+        <option value="all">Từ trước đến nay</option>
+      </select>
       <button id="refresh" class="ghost" title="Tải lại" aria-label="Tải lại">↻</button>
       <button id="openSettings" class="ghost" title="Cài đặt" aria-label="Cài đặt">⚙</button>
     </div>
@@ -277,13 +292,45 @@ function dayList(a, b){ const out = []; for (let d = new Date(a); d <= b; d = ad
 function getRange(){
   const v = cfg.range, today = new Date(); today.setHours(0,0,0,0);
   let start, end = new Date(today);
+  let all = false;
   if (v === "month"){ start = new Date(today.getFullYear(), today.getMonth(), 1); }
   else if (v === "lastmonth"){ start = new Date(today.getFullYear(), today.getMonth()-1, 1); end = new Date(today.getFullYear(), today.getMonth(), 0); }
+  else if (v === "year"){ start = new Date(today.getFullYear(), 0, 1); }
+  else if (v === "all"){ start = new Date(ALL_TIME_START); all = true; }
+  else if (v === "1"){ start = addDays(today, -1); end = new Date(start); }
   else { start = addDays(today, -(+v-1)); }
   const days = dayList(start, end);
+  if (all) return {start, end, days, prevStart: start, prevEnd: addDays(start,-1), prevDays: [], all};
   const prevEnd = addDays(start, -1), prevStart = addDays(prevEnd, -(days.length-1));
-  return {start, end, days, prevStart, prevEnd, prevDays: dayList(prevStart, prevEnd)};
+  return {start, end, days, prevStart, prevEnd, prevDays: dayList(prevStart, prevEnd), all};
 }
+// "Từ trước đến nay": lấy từ ngày này, rồi tự bỏ phần đầu chưa có số liệu.
+const ALL_TIME_START = "2024-01-01T00:00:00";
+// Gom theo ngày / tuần / tháng tùy độ dài để biểu đồ dễ đọc.
+function granOf(n){ return n <= 92 ? "day" : n <= 400 ? "week" : "month"; }
+const GRAN_TXT = {day:"mỗi ngày", week:"mỗi tuần", month:"mỗi tháng"};
+function bucketKey(d, gran){
+  if (gran === "day") return d;
+  if (gran === "month") return d.slice(0,7);
+  const x = new Date(d+"T00:00:00"); const wd = (x.getDay()+6)%7; return ymd(addDays(x, -wd));
+}
+function series(days, get, opt={}){
+  let ds = days;
+  if (opt.from){ const i = ds.indexOf(opt.from); ds = i >= 0 ? ds.slice(i) : ds; }
+  const gran = granOf(ds.length); const keys = [], vals = [], seen = [];
+  for (const d of ds){
+    const k = bucketKey(d, gran); let j = keys.length - 1;
+    if (keys[j] !== k){ keys.push(k); vals.push(0); seen.push(false); j++; }
+    const v = get(d); if (v != null){ vals[j] += v; seen[j] = true; }
+  }
+  return {keys, gran, values: vals.map((v,i) => (opt.nullable && !seen[i]) ? null : v)};
+}
+function keyLabel(k, gran, long){
+  if (gran === "month") return k.slice(5,7) + "/" + k.slice(0,4);
+  if (gran === "week") return long ? "Tuần từ " + vnDate(k) : shortDate(k);
+  return long ? vnDate(k) : shortDate(k);
+}
+const firstWith = (days, has) => days.find(has) || null;
 const dparts = d => ({year:d.getFullYear(), month:d.getMonth()+1, day:d.getDate()});
 const vnDate = s => s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4);
 const shortDate = s => s.slice(8,10)+"/"+s.slice(5,7);
@@ -295,7 +342,7 @@ function money(v){
 }
 function moneyShort(v){
   const c = cfg.currency;
-  return new Intl.NumberFormat("vi-VN",{style:"currency",currency:c,notation: Math.abs(v) >= 10000 ? "compact" : "standard",maximumFractionDigits: c==="VND"?0:2}).format(v||0);
+  return new Intl.NumberFormat("vi-VN",{style:"currency",currency:c,notation: Math.abs(v) >= 10000 ? "compact" : "standard",maximumFractionDigits: (c==="VND" || Math.abs(v) >= 100) ? 0 : 2}).format(v||0);
 }
 const num = v => new Intl.NumberFormat("vi-VN").format(Math.round(v||0));
 const numShort = v => new Intl.NumberFormat("vi-VN",{notation: Math.abs(v) >= 10000 ? "compact" : "standard", maximumFractionDigits:1}).format(v||0);
@@ -304,6 +351,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 
 // So sánh với kỳ trước: mũi tên + chữ, không chỉ dựa vào màu.
 function delta(cur, prev, invert){
+  if (getRange().all) return "";
   if (prev == null || !isFinite(prev)) return "";
   if (!prev && !cur) return '<span class="delta flat">không đổi so với kỳ trước</span>';
   if (!prev) return '<span class="delta up">▲ mới so với kỳ trước</span>';
@@ -332,15 +380,16 @@ function tiles(list){
   ).join("") + "</div>";
 }
 let chartSeq = 0; const charts = {};
-function chart(title, days, values, fmt, axisFmt, color, kind, note){
+function chart(title, S, fmt, color, kind, note){
+  const days = S.keys, values = S.values; title = title + " " + GRAN_TXT[S.gran];
   const has = values.some(v => v);
   const head = `<div class="title"><span>${esc(title)}</span>${note ? `<span>${esc(note)}</span>` : ""}</div>`;
   if (!has) return `<div class="chart">${head}<div class="nodata">Chưa có số liệu trong khoảng này</div></div>`;
   const id = "c" + (++chartSeq);
-  charts[id] = {days, values, fmt, title, axis: fmt === money ? moneyShort : numShort};
+  charts[id] = {days, values, fmt, title, gran: S.gran, axis: fmt === money ? moneyShort : numShort};
   return `<div class="chart" data-chart-wrap="${id}" data-kind="${kind}" data-color="${color}">${head}<svg role="img" aria-label="${esc(title)}" data-chart="${id}"></svg>`+
-    `<details><summary>Xem dạng bảng</summary><div class="tablewrap"><table><thead><tr><th>Ngày</th><th>${esc(title)}</th></tr></thead><tbody>${
-      days.map((d,i) => `<tr><td>${vnDate(d)}</td><td>${values[i]==null ? "chưa có" : esc(fmt(values[i]))}</td></tr>`).join("")
+    `<details><summary>Xem dạng bảng</summary><div class="tablewrap"><table><thead><tr><th>${S.gran === "day" ? "Ngày" : S.gran === "week" ? "Tuần" : "Tháng"}</th><th>${esc(title)}</th></tr></thead><tbody>${
+      days.map((d,i) => `<tr><td>${keyLabel(d, S.gran, true)}</td><td>${values[i]==null ? "chưa có" : esc(fmt(values[i]))}</td></tr>`).join("")
     }</tbody></table></div></details></div>`;
 }
 function drawChart(wrap){
@@ -360,7 +409,7 @@ function drawChart(wrap){
     g += `<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--grid)"/>`+
          `<text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--text2)">${esc(labels[i])}</text>`; }
   const every = Math.ceil(n / Math.max(2, Math.floor(pw / 64)));
-  c.days.forEach((d,i) => { if (i % every === 0) g += `<text x="${L+step*i+step/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--text2)">${shortDate(d)}</text>`; });
+  c.days.forEach((d,i) => { if (i % every === 0) g += `<text x="${L+step*i+step/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--text2)">${keyLabel(d, c.gran)}</text>`; });
   let marks = "";
   if (kind === "line"){
     const pts = vals.map((v,i) => v==null ? null : [L+step*i+step/2, y(v)]);
@@ -403,7 +452,7 @@ function hover(e){
     const dot = svg.querySelector("[data-dot]"); const top = +svg.dataset.top, T = +svg.dataset.t, ph = +svg.dataset.ph;
     dot.setAttribute("cx", cx); dot.setAttribute("cy", T + ph - (top ? v/top*ph : 0)); dot.setAttribute("visibility","visible");
   }
-  tip.innerHTML = `<b>${vnDate(c.days[i])}</b><br>${esc(c.title)}: ${v==null ? "chưa có" : esc(c.fmt(v))}`;
+  tip.innerHTML = `<b>${keyLabel(c.days[i], c.gran, true)}</b><br>${esc(c.title)}: ${v==null ? "chưa có" : esc(c.fmt(v))}`;
   tip.style.display = "block";
   const x = pt.pageX + 12, maxX = window.scrollX + document.documentElement.clientWidth - tip.offsetWidth - 8;
   tip.style.left = Math.min(x, maxX) + "px"; tip.style.top = (pt.pageY - tip.offsetHeight - 12) + "px";
@@ -467,6 +516,7 @@ async function loadAdmob(){
     tot.earn += earn; tot.imp += imp; tot.clk += clk; tot.req += m("AD_REQUESTS"); tot.mreq += m("MATCHED_REQUESTS");
   }
   overview.admob = {rev: tot.earn, prevRev: prev.earn}; renderOverview();
+  const from = R.all ? firstWith(R.days, d => daily[d].imp || daily[d].earn) : null;
   const ecpm = tot.imp ? tot.earn / tot.imp * 1000 : 0, pEcpm = prev.imp ? prev.earn / prev.imp * 1000 : null;
   const appRows = Object.entries(apps).sort((a,b)=>b[1].earn-a[1].earn)
     .map(([n,a]) => [n, money(a.earn), num(a.imp), a.imp ? money(a.earn/a.imp*1000) : "–", num(a.clk)]);
@@ -477,8 +527,8 @@ async function loadAdmob(){
       {k:"Tỷ lệ khớp", v: tot.req ? pct(tot.mreq/tot.req) : "–", d: num(tot.req) + " yêu cầu"},
     ]) +
     `<div class="charts">` +
-      chart("Doanh thu mỗi ngày", R.days, R.days.map(d=>daily[d].earn), money, null, "var(--admob)", "bar") +
-      chart("Lượt hiển thị mỗi ngày", R.days, R.days.map(d=>daily[d].imp), num, null, "var(--admob)", "line") +
+      chart("Doanh thu", series(R.days, d=>daily[d].earn, {from}), money, "var(--admob)", "bar") +
+      chart("Lượt hiển thị", series(R.days, d=>daily[d].imp, {from}), num, "var(--admob)", "line") +
     `</div>` +
     byAppTable(["App","Doanh thu","Hiển thị","eCPM","Nhấp"], appRows);
 }
@@ -509,6 +559,7 @@ async function loadAdsense(){
     if (daily[d]){ daily[d].earn = v.earn; daily[d].pv = v.pv; }
   }
   overview.adsense = {rev: tot.earn, prevRev: prev.earn}; renderOverview();
+  const from = R.all ? firstWith(R.days, d => daily[d].pv || daily[d].earn) : null;
   return tiles([
       {k:"Doanh thu ước tính", v: money(tot.earn), d: delta(tot.earn, prev.earn)},
       {k:"Lượt xem trang", v: num(tot.pv), d: delta(tot.pv, prev.pv)},
@@ -516,8 +567,8 @@ async function loadAdsense(){
       {k:"Lượt nhấp", v: num(tot.clk), d: delta(tot.clk, prev.clk)},
     ]) +
     `<div class="charts">` +
-      chart("Doanh thu mỗi ngày", R.days, R.days.map(d=>daily[d].earn), money, null, "var(--adsense)", "bar") +
-      chart("Lượt xem trang mỗi ngày", R.days, R.days.map(d=>daily[d].pv), num, null, "var(--adsense)", "line") +
+      chart("Doanh thu", series(R.days, d=>daily[d].earn, {from}), money, "var(--adsense)", "bar") +
+      chart("Lượt xem trang", series(R.days, d=>daily[d].pv, {from}), num, "var(--adsense)", "line") +
     `</div>`;
 }
 
@@ -561,7 +612,7 @@ async function loadPlay(){
     pageToken = j.nextPageToken || "";
   } while (pageToken);
   const re = /_(\d{6})_overview\.csv$/;
-  const files = names.filter(n => re.test(n) && months.has(n.match(re)[1]));
+  const files = names.filter(n => re.test(n) && (R.all || months.has(n.match(re)[1])));
   if (!files.length) return `<p class="empty">Chưa có báo cáo lượt cài cho khoảng này (bucket có ${names.length} file). Báo cáo tháng mới có thể chưa được tạo.</p>`;
 
   const daily = Object.fromEntries(R.days.map(d => [d, {inst:0, un:0, seen:false}]));
@@ -591,6 +642,7 @@ async function loadPlay(){
   for (const d of R.days){ if (daily[d].seen){ inst += daily[d].inst; un += daily[d].un; lastDay = d; } }
   const act = Object.values(apps).reduce((s,a)=>s+a.act,0);
   overview.play = {inst, prevInst: prevSeen ? prevInst : null, act, lastDay}; renderOverview();
+  const from = R.all ? firstWith(R.days, d => daily[d].seen) : null;
   setSub("play", "Lượt cài đặt · có số liệu đến " + (lastDay ? vnDate(lastDay) : "–"));
   const appRows = Object.entries(apps).sort((a,b)=>b[1].inst-a[1].inst)
     .map(([p,a]) => [p, num(a.inst), num(a.un), num(a.act)]);
@@ -601,8 +653,8 @@ async function loadPlay(){
       {k:"Cài mới ròng", v: (inst-un >= 0 ? "+" : "") + num(inst-un), d: "cài mới trừ lượt gỡ"},
     ]) +
     `<div class="charts">` +
-      chart("Lượt cài mới mỗi ngày", R.days, R.days.map(d=>daily[d].seen ? daily[d].inst : null), num, null, "var(--play)", "bar") +
-      chart("Lượt gỡ mỗi ngày", R.days, R.days.map(d=>daily[d].seen ? daily[d].un : null), num, null, "var(--play)", "bar") +
+      chart("Lượt cài mới", series(R.days, d=>daily[d].seen ? daily[d].inst : null, {from, nullable:true}), num, "var(--play)", "bar") +
+      chart("Lượt gỡ", series(R.days, d=>daily[d].seen ? daily[d].un : null, {from, nullable:true}), num, "var(--play)", "bar") +
     `</div>` +
     byAppTable(["Gói (package)","Cài mới","Gỡ","Thiết bị đang cài"], appRows);
 }
@@ -628,10 +680,12 @@ async function refresh(src){
 }
 function rangeText(){
   const R = getRange();
-  return vnDate(ymd(R.start)) + " – " + vnDate(ymd(R.end)) + " · so với " + R.days.length + " ngày trước đó";
+  if (R.all) return "Từ trước đến nay (tính từ ngày đầu có số liệu)";
+  return vnDate(ymd(R.start)) + (R.days.length > 1 ? " – " + vnDate(ymd(R.end)) : "") + " · so với " + (R.days.length > 1 ? R.days.length + " ngày" : "ngày") + " trước đó";
 }
 function refreshAll(){
   document.querySelectorAll("#rangeSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.r === cfg.range)));
+  $("#rangeMore").value = cfg.range;
   $("#rangeLabel").textContent = rangeText();
   for (const k of ["admob","adsense","play"]) delete overview[k];
   for (const s in SOURCES) refresh(s);
@@ -644,6 +698,7 @@ function openSettings(){
 }
 for (const s in SOURCES) $("#card-"+s+" [data-signin]").addEventListener("click", () => signIn(s));
 $("#rangeSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; localStorage.setItem("dash.range", b.dataset.r); refreshAll(); });
+$("#rangeMore").addEventListener("change", e => { localStorage.setItem("dash.range", e.target.value); refreshAll(); });
 $("#refresh").addEventListener("click", refreshAll);
 $("#openSettings").addEventListener("click", () => $("#settingsCard").classList.contains("hidden") ? openSettings() : $("#settingsCard").classList.add("hidden"));
 $("#closeSettings").addEventListener("click", () => $("#settingsCard").classList.add("hidden"));
