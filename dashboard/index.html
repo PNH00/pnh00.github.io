@@ -135,7 +135,7 @@ main>*{min-width:0}
 <script>
 "use strict";
 // ===== Cấu hình mặc định (Client ID có thể điền sẵn ở đây sau khi tạo; không phải bí mật) =====
-const DEFAULT_CLIENT_ID = "";
+const DEFAULT_CLIENT_ID = "277398978385-jfl5b024s0bj6e61asalojaucve6765g.apps.googleusercontent.com";
 
 const SOURCES = {
   admob:   { scope: "https://www.googleapis.com/auth/admob.report",        load: loadAdmob },
@@ -145,7 +145,7 @@ const SOURCES = {
 
 const $ = (s, r=document) => r.querySelector(s);
 const cfg = {
-  get clientId(){ return localStorage.getItem("dash.clientId") || DEFAULT_CLIENT_ID; },
+  get clientId(){ return DEFAULT_CLIENT_ID || localStorage.getItem("dash.clientId") || ""; },
   get bucket(){ return (localStorage.getItem("dash.bucket") || "").replace(/^gs:\/\//,"").replace(/\/.*$/,""); },
   get currency(){ return localStorage.getItem("dash.currency") || "USD"; },
 };
