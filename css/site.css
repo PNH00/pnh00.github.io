@@ -170,3 +170,29 @@ html{background:#141318}
 .gcard .pic img{position:absolute;inset:0}
 .js span[data-lang].on{display:inline}
 .vi-title{font-size:clamp(44px,8vw,72px);margin:0 0 12px;color:var(--gold2);text-shadow:0 0 24px rgba(255,200,110,.45),0 3px 0 #7a3b14}
+
+/* Fighter Jets Battle: own look (steel-blue sky, jet icon), no lantern styling */
+body.fjb{
+  --night:#0b1626; --night2:#14284a; --card:rgba(20,40,72,.72); --line:rgba(120,175,240,.28);
+  --gold:#4b8fe2; --gold2:#8fc3ff; --red:#4b8fe2;
+  background:
+    radial-gradient(1100px 560px at 80% -10%, rgba(120,175,240,.20), transparent 60%),
+    radial-gradient(900px 500px at 0% 25%, rgba(75,143,226,.12), transparent 60%),
+    linear-gradient(180deg,var(--night) 0%,var(--night2) 75%,#1a2f55 100%);
+  background-attachment:fixed;
+}
+body.fjb::before{
+  opacity:.5;
+  background-image:linear-gradient(rgba(143,195,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(143,195,255,.06) 1px,transparent 1px);
+  background-size:48px 48px;
+}
+body.fjb .brand .dot{width:20px;height:20px;border-radius:0;box-shadow:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%238fc3ff' d='M12 1.5c.7 0 1.3 1.6 1.5 4l.3 4.6 8.2 5.2v2.4l-8.3-2.2.2 3.7 2.3 1.7V22l-4.2-1.1L7.8 22v-1.9l2.3-1.7.2-3.7L2 16.7v-2.4l8.2-5.2.3-4.6c.2-2.4.8-4 1.5-4z'/></svg>") center/contain no-repeat;filter:drop-shadow(0 0 6px rgba(143,195,255,.7))}
+body.fjb .btn.primary{background:linear-gradient(180deg,#8fc3ff,#4b8fe2);color:#06121f;box-shadow:0 6px 20px rgba(75,143,226,.35)}
+body.fjb .btn.primary:hover{color:#06121f}
+body.fjb .lang button.on{background:#4b8fe2;color:#06121f}
+body.fjb .pill{background:rgba(75,143,226,.16)}
+.gcard.fj .btn.primary{background:linear-gradient(180deg,#8fc3ff,#4b8fe2);color:#06121f;box-shadow:0 6px 20px rgba(75,143,226,.35)}
+.gcard.fj .btn:hover{border-color:#4b8fe2;color:#8fc3ff}
+
+/* Brushblade: ink sword icon */
+body.bk .brand .dot{width:24px;height:24px;border-radius:0;box-shadow:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><g transform='rotate(45 12 12)'><path fill='%23efe7d6' d='M12 1.5l1.9 4.2v10.3h-3.8V5.7z'/><rect x='7.5' y='16' width='9' height='2' rx='1' fill='%23d9534a'/><rect x='11' y='18' width='2' height='4.5' rx='1' fill='%23efe7d6'/></g></svg>") center/contain no-repeat;filter:drop-shadow(0 0 5px rgba(217,83,74,.55))}
