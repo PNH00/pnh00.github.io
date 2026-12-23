@@ -250,3 +250,12 @@ body.fjb .pill span.on{display:inline}
 .gcard.fj .pic .tag{background:#ff7a1a;color:#1f0e00}
 .gcard.fj .btn.primary{background:linear-gradient(180deg,#ffa85c,#ff7a1a);color:#1f0e00;box-shadow:0 6px 20px rgba(255,122,26,.35)}
 .gcard.fj .btn:hover{border-color:#ff7a1a;color:#ffa85c}
+
+/* three screenshots side by side on desktop, swipe on phones */
+@media (min-width:761px){
+  .shots.three{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}
+  body .shots.three img{width:100%;height:auto}
+  body.ls .shots.three{max-width:760px;margin:0 auto}
+}
+@media (max-width:760px){ .shots.three img{width:auto;max-width:none} }
+.js .pill span[data-lang].on{display:inline}
