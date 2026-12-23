@@ -114,8 +114,10 @@ footer a{color:var(--muted)}
   .hero{grid-template-columns:1fr}
   .hero .art{order:-1;max-width:300px;margin:0 auto}
   .game-page .hero .art{display:none}
-  .brand{font-size:19px}
-  .lang button{padding:6px 10px}
+  .brand{font-size:15px;line-height:1.1;gap:8px}
+  .brand .dot{flex-shrink:0}
+  .lang button{padding:6px 8px;font-size:13px;white-space:nowrap}
+  .lang{gap:2px}
   .features{grid-template-columns:1fr}
   .game{grid-template-columns:84px 1fr;gap:14px}
   .game img.icon{width:84px;height:84px;border-radius:20px}
